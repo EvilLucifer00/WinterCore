@@ -1,0 +1,17 @@
+export const ENDPOINTS = {
+  TEMPLATES: "/templates",
+  TEMPLATE_BY_OCCASION: (occasion) => `/templates/${occasion}`,
+  EVENTS: "/events",
+  EVENT: (id) => `/events/${id}`,
+  EVENT_GRAPH: (id) => `/events/${id}/graph`,
+  EVENT_GRAPH_VALIDATE: (id) => `/events/${id}/graph/validate`,
+  EVENT_SCENARIOS: (id) => `/events/${id}/scenarios`,
+  SIMULATIONS: "/simulations",
+  SIMULATIONS_BATCH: "/simulations/batch",
+  SIMULATION: (id) => `/simulations/${id}`,
+  SIMULATION_LOGS: (id) => `/simulations/${id}/logs`,
+  SIMULATION_RECOVERY: (id) => `/simulations/${id}/recovery`,
+  SIMULATION_REPLAY: (id) => `/simulations/${id}/replay`,
+  SIMULATION_COMPARISON: (id) => `/simulations/${id}/comparison`,
+  SIMULATION_REPORT: (id) => `/simulations/${id}/report`,
+};

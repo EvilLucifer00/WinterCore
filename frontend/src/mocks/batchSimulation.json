@@ -1,0 +1,117 @@
+{
+  "event_id": "evt_001",
+  "executed_at": "2026-12-18T19:15:00Z",
+  "total_scenarios": 8,
+  "critical_dependencies": [
+    { "node_id": "outdoor_venue", "label": "Outdoor Venue", "dependent_count": 6, "avg_impact": 87 },
+    { "node_id": "power_supply", "label": "Main Power Supply", "dependent_count": 5, "avg_impact": 85 },
+    { "node_id": "equipment_vendor", "label": "AV Equipment Vendor", "dependent_count": 4, "avg_impact": 78 },
+    { "node_id": "stage_setup", "label": "Stage Setup", "dependent_count": 3, "avg_impact": 74 }
+  ],
+  "results": [
+    {
+      "rank": 1,
+      "simulation_id": "sim_001",
+      "scenario_type": "venue_unavailable",
+      "scenario_label": "Outdoor venue unavailable",
+      "category": "Venue",
+      "target_node": "outdoor_venue",
+      "impact_score": 89,
+      "severity": "Critical",
+      "affected_nodes": 7,
+      "affected_attendees": 5000,
+      "schedule_delay_minutes": 120
+    },
+    {
+      "rank": 2,
+      "simulation_id": "sim_002",
+      "scenario_type": "power_failure",
+      "scenario_label": "Power failure",
+      "category": "Infrastructure",
+      "target_node": "power_supply",
+      "impact_score": 85,
+      "severity": "Critical",
+      "affected_nodes": 6,
+      "affected_attendees": 5000,
+      "schedule_delay_minutes": 90
+    },
+    {
+      "rank": 3,
+      "simulation_id": "sim_003",
+      "scenario_type": "vendor_cancellation",
+      "scenario_label": "AV equipment vendor cancellation",
+      "category": "Vendor",
+      "target_node": "equipment_vendor",
+      "impact_score": 78,
+      "severity": "Critical",
+      "affected_nodes": 5,
+      "affected_attendees": 5000,
+      "schedule_delay_minutes": 105
+    },
+    {
+      "rank": 4,
+      "simulation_id": "sim_004",
+      "scenario_type": "winter_rainfall",
+      "scenario_label": "Winter rainfall",
+      "category": "Weather",
+      "target_node": "outdoor_venue",
+      "impact_score": 76,
+      "severity": "Critical",
+      "affected_nodes": 5,
+      "affected_attendees": 4200,
+      "schedule_delay_minutes": 75
+    },
+    {
+      "rank": 5,
+      "simulation_id": "sim_005",
+      "scenario_type": "visitor_surge",
+      "scenario_label": "Unexpected visitor surge (+35%)",
+      "category": "Attendance",
+      "target_node": "audience_seating",
+      "impact_score": 72,
+      "severity": "High",
+      "affected_nodes": 4,
+      "affected_attendees": 1750,
+      "schedule_delay_minutes": 45
+    },
+    {
+      "rank": 6,
+      "simulation_id": "sim_006",
+      "scenario_type": "dense_fog",
+      "scenario_label": "Dense fog transit delay",
+      "category": "Weather",
+      "target_node": "equipment_vendor",
+      "impact_score": 61,
+      "severity": "High",
+      "affected_nodes": 4,
+      "affected_attendees": 3200,
+      "schedule_delay_minutes": 90
+    },
+    {
+      "rank": 7,
+      "simulation_id": "sim_007",
+      "scenario_type": "merchandise_shortage",
+      "scenario_label": "Merchandise shortage",
+      "category": "Inventory",
+      "target_node": "merchandise_booth",
+      "impact_score": 45,
+      "severity": "Moderate",
+      "affected_nodes": 2,
+      "affected_attendees": 650,
+      "schedule_delay_minutes": 0
+    },
+    {
+      "rank": 8,
+      "simulation_id": "sim_008",
+      "scenario_type": "cold_wave",
+      "scenario_label": "Cold wave heat load",
+      "category": "Weather",
+      "target_node": "heated_shelter",
+      "impact_score": 38,
+      "severity": "Moderate",
+      "affected_nodes": 2,
+      "affected_attendees": 1200,
+      "schedule_delay_minutes": 15
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "simulation_id": "sim_001",
+  "event_id": "evt_001",
+  "status": "completed",
+  "scenario": {
+    "type": "venue_unavailable",
+    "label": "Outdoor Venue Unavailable",
+    "target_node": "outdoor_venue",
+    "severity": 95,
+    "cause": "Municipal winter storm advisory closed the open-air ground 90 minutes prior to gates opening."
+  },
+  "root_cause": "outdoor_venue",
+  "directly_affected": ["stage_setup", "audience_seating", "heated_shelter", "food_vendor"],
+  "indirectly_affected": ["live_performance", "event_schedule"],
+  "affected_edge_ids": [
+    "edge_001",
+    "edge_002",
+    "edge_003",
+    "edge_004",
+    "edge_010",
+    "edge_014",
+    "edge_015"
+  ],
+  "node_statuses": {
+    "outdoor_venue": "failed",
+    "stage_setup": "blocked",
+    "audience_seating": "blocked",
+    "heated_shelter": "degraded",
+    "food_vendor": "degraded",
+    "live_performance": "blocked",
+    "event_schedule": "failed",
+    "equipment_vendor": "healthy",
+    "power_supply": "healthy",
+    "sound_system": "healthy",
+    "lighting_rig": "healthy",
+    "artist_lineup": "healthy",
+    "merchandise_supplier": "healthy",
+    "merchandise_booth": "healthy"
+  },
+  "failure_paths": [
+    ["outdoor_venue", "stage_setup", "live_performance", "event_schedule"],
+    ["outdoor_venue", "audience_seating", "live_performance", "event_schedule"],
+    ["outdoor_venue", "heated_shelter"],
+    ["outdoor_venue", "food_vendor"]
+  ],
+  "impact_score": 89,
+  "severity_label": "Critical",
+  "affected_attendees": 5000,
+  "schedule_delay_minutes": 120,
+  "available_budget_inr": 100000,
+  "available_resources": ["Indoor Auditorium Hall B (3,000 cap)", "Two-Session Crowd Rotation Crew"],
+  "resource_shortages": [
+    { "resource": "Covered Crowd Capacity", "required": 5000, "available": 3000, "unit": "attendees" },
+    { "resource": "Stage Rigging Time", "required": 120, "available": 90, "unit": "minutes" }
+  ],
+  "snapshot_id": "snap_001",
+  "created_at": "2026-12-18T19:00:00Z",
+  "logs": [
+    {
+      "step": 1,
+      "timestamp": "19:00:02",
+      "phase": "root",
+      "node_id": "outdoor_venue",
+      "status": "failed",
+      "edge_ids": [],
+      "message": "Outdoor Venue became unavailable (Winter storm advisory)"
+    },
+    {
+      "step": 2,
+      "timestamp": "19:00:05",
+      "phase": "direct",
+      "node_id": "stage_setup",
+      "status": "blocked",
+      "edge_ids": ["edge_001"],
+      "message": "Stage Setup blocked — primary venue ground inaccessible"
+    },
+    {
+      "step": 3,
+      "timestamp": "19:00:08",
+      "phase": "direct",
+      "node_id": "audience_seating",
+      "status": "blocked",
+      "edge_ids": ["edge_002"],
+      "message": "Audience Seating unavailable — 5,000 seats displaced"
+    },
+    {
+      "step": 4,
+      "timestamp": "19:00:11",
+      "phase": "direct",
+      "node_id": "heated_shelter",
+      "status": "degraded",
+      "edge_ids": ["edge_003"],
+      "message": "Heated Shelter degraded — outdoor tent anchors unmounted"
+    },
+    {
+      "step": 5,
+      "timestamp": "19:00:14",
+      "phase": "direct",
+      "node_id": "food_vendor",
+      "status": "degraded",
+      "edge_ids": ["edge_004"],
+      "message": "Food Counters degraded — perimeter access restricted"
+    },
+    {
+      "step": 6,
+      "timestamp": "19:00:18",
+      "phase": "indirect",
+      "node_id": "live_performance",
+      "status": "blocked",
+      "edge_ids": ["edge_010", "edge_014"],
+      "message": "Live Performance blocked — missing stage and audience seating"
+    },
+    {
+      "step": 7,
+      "timestamp": "19:00:22",
+      "phase": "indirect",
+      "node_id": "event_schedule",
+      "status": "failed",
+      "edge_ids": ["edge_015"],
+      "message": "Event Schedule disrupted (+120 min projected delay)"
+    },
+    {
+      "step": 8,
+      "timestamp": "19:00:25",
+      "phase": "summary",
+      "node_id": null,
+      "status": null,
+      "edge_ids": [],
+      "message": "Impact assessment completed — Score 89/100 (Critical), 7 nodes impacted, 2 merchandise nodes isolated"
+    }
+  ]
+}

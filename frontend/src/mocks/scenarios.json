@@ -1,0 +1,82 @@
+[
+  {
+    "id": "venue_unavailable",
+    "category": "Venue",
+    "label": "Venue Unavailable",
+    "description": "Outdoor stadium grounds closed due to sudden structural/weather advisory",
+    "default_target_node": "outdoor_venue",
+    "default_severity": 95
+  },
+  {
+    "id": "power_failure",
+    "category": "Infrastructure",
+    "label": "Power Failure",
+    "description": "Primary 300kVA grid feed trips 45 minutes before gates open",
+    "default_target_node": "power_supply",
+    "default_severity": 90
+  },
+  {
+    "id": "vendor_cancellation",
+    "category": "Vendor",
+    "label": "Vendor Cancellation",
+    "description": "Primary catering or AV equipment supplier pulls out on short notice",
+    "default_target_node": "equipment_vendor",
+    "default_severity": 82
+  },
+  {
+    "id": "winter_rainfall",
+    "category": "Weather",
+    "label": "Winter Rainfall",
+    "description": "Unseasonal winter rainstorm impacts uncovered rigging and seating",
+    "default_target_node": "outdoor_venue",
+    "default_severity": 85
+  },
+  {
+    "id": "dense_fog",
+    "category": "Weather",
+    "label": "Dense Fog",
+    "description": "Low visibility delays artist transit, shuttles, and equipment arrival",
+    "default_target_node": "equipment_vendor",
+    "default_severity": 65
+  },
+  {
+    "id": "cold_wave",
+    "category": "Weather",
+    "label": "Cold Wave",
+    "description": "Sudden temperature drop spikes demand on heated shelters and power",
+    "default_target_node": "heated_shelter",
+    "default_severity": 60
+  },
+  {
+    "id": "visitor_surge",
+    "category": "Attendance",
+    "label": "Unexpected Visitor Surge",
+    "description": "Walk-up attendance exceeds 5,000 seating capacity by 35%",
+    "default_target_node": "audience_seating",
+    "default_severity": 74
+  },
+  {
+    "id": "merchandise_shortage",
+    "category": "Inventory",
+    "label": "Merchandise Shortage",
+    "description": "Limited edition winter hoodies stock drops below expected demand",
+    "default_target_node": "merchandise_booth",
+    "default_severity": 45
+  },
+  {
+    "id": "transportation_delay",
+    "category": "Transportation",
+    "label": "Transportation Delay",
+    "description": "Highway bottleneck delays shuttle loop and equipment truck",
+    "default_target_node": "equipment_vendor",
+    "default_severity": 58
+  },
+  {
+    "id": "volunteer_shortage",
+    "category": "Workforce",
+    "label": "Volunteer Shortage",
+    "description": "18 gate & crowd-control volunteers unavailable due to winter transit freeze",
+    "default_target_node": "audience_seating",
+    "default_severity": 54
+  }
+]

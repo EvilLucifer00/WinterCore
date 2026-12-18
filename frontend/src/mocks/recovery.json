@@ -1,0 +1,165 @@
+{
+  "simulation_id": "sim_001",
+  "event_id": "evt_001",
+  "job_status": "completed",
+  "recommended_plan_id": "plan_003",
+  "agent_activity": [
+    {
+      "step": 1,
+      "tool": "read_event_configuration",
+      "label": "Read event configuration",
+      "status": "completed",
+      "duration_ms": 180,
+      "summary": "Loaded Winter Solstice Music Festival (5,000 attendees, ₹1,00,000 emergency reserve)."
+    },
+    {
+      "step": 2,
+      "tool": "analyze_dependency_graph",
+      "label": "Analyze affected dependencies",
+      "status": "completed",
+      "duration_ms": 240,
+      "summary": "Traced 4 direct and 2 indirect failures cascading from outdoor_venue to live_performance."
+    },
+    {
+      "step": 3,
+      "tool": "fetch_backup_resources",
+      "label": "Retrieve available backup resources",
+      "status": "completed",
+      "duration_ms": 165,
+      "summary": "Found Indoor Auditorium Hall B (3,000 capacity, ₹60,000) and Session Rotation Crew (₹80,000)."
+    },
+    {
+      "step": 4,
+      "tool": "generate_candidate_strategy",
+      "label": "Generate candidate strategy #1 (Move everyone indoors)",
+      "status": "completed",
+      "duration_ms": 320,
+      "summary": "Proposed relocating all 5,000 attendees to Indoor Auditorium Hall B."
+    },
+    {
+      "step": 5,
+      "tool": "validate_constraints",
+      "label": "Validate indoor venue capacity",
+      "status": "failed",
+      "duration_ms": 210,
+      "summary": "REJECTED: Indoor Auditorium Hall B capacity (3,000) is 2,000 short of 5,000 attendees."
+    },
+    {
+      "step": 6,
+      "tool": "request_alternative_allocation",
+      "label": "Generate revised strategy (Split event into two sessions)",
+      "status": "completed",
+      "duration_ms": 340,
+      "summary": "Proposed two 2,500-attendee indoor sessions + staggered shuttle & heating rotation."
+    },
+    {
+      "step": 7,
+      "tool": "simulate_recovery_plan",
+      "label": "Simulate revised strategy",
+      "status": "completed",
+      "duration_ms": 410,
+      "summary": "Validated capacity (2,500 <= 3,000), budget (₹80,000 <= ₹1,00,000), and activation window (30 min)."
+    },
+    {
+      "step": 8,
+      "tool": "compare_simulation_outcomes",
+      "label": "Compare outcomes",
+      "status": "completed",
+      "duration_ms": 190,
+      "summary": "Impact score reduced from 89 to 30 (-66% disruption); 5 of 7 impacted nodes recovered."
+    }
+  ],
+  "candidates": [
+    {
+      "plan_id": "plan_001",
+      "title": "Move everyone indoors (Single session)",
+      "is_feasible": false,
+      "status": "rejected",
+      "estimated_cost_inr": 60000,
+      "activation_time_minutes": 90,
+      "impact_score_after": 68,
+      "remaining_disruption": "2,000 attendees locked out due to indoor hall cap",
+      "rejection_reason": "The indoor venue cannot accommodate 2,000 of the expected attendees in a single session.",
+      "actions": [
+        { "type": "relocate_venue", "target": "outdoor_venue", "resource_id": "res_indoor_hall", "allocated_attendees": 3000 }
+      ],
+      "required_resources": ["Indoor Auditorium Hall B"],
+      "violations": [
+        { "type": "Indoor capacity", "required": 5000, "available": 3000, "shortage": 2000, "unit": "attendees" },
+        { "type": "Emergency budget", "required": 60000, "available": 100000, "shortage": 0, "unit": "INR" },
+        { "type": "Activation time", "required": 90, "available": 120, "shortage": 0, "unit": "min" }
+      ]
+    },
+    {
+      "plan_id": "plan_002",
+      "title": "Book additional auxiliary dome venue",
+      "is_feasible": false,
+      "status": "rejected",
+      "estimated_cost_inr": 120000,
+      "activation_time_minutes": 150,
+      "impact_score_after": 42,
+      "remaining_disruption": "Exceeds emergency reserve by ₹20,000 and misses gate deadline",
+      "rejection_reason": "Estimated activation cost (₹1,20,000) exceeds ₹1,00,000 emergency reserve and setup takes 150 min.",
+      "actions": [
+        { "type": "lease_auxiliary_dome", "target": "outdoor_venue", "allocated_attendees": 2000 }
+      ],
+      "required_resources": ["Auxiliary Heated Dome", "Secondary Rigging Crew"],
+      "violations": [
+        { "type": "Emergency budget", "required": 120000, "available": 100000, "shortage": 20000, "unit": "INR" },
+        { "type": "Activation time", "required": 150, "available": 120, "shortage": 30, "unit": "min" }
+      ]
+    },
+    {
+      "plan_id": "plan_003",
+      "title": "Split event into two staggered indoor sessions",
+      "is_feasible": true,
+      "status": "validated",
+      "estimated_cost_inr": 80000,
+      "activation_time_minutes": 30,
+      "impact_score_after": 30,
+      "remaining_disruption": "30 min intermission turnaround; outdoor food plaza consolidated indoors",
+      "rejection_reason": null,
+      "actions": [
+        { "type": "activate_backup_venue", "target": "outdoor_venue", "resource_id": "res_indoor_hall", "allocated_attendees": 2500 },
+        { "type": "split_schedule_sessions", "target": "event_schedule", "resource_id": "res_split_session_ops", "allocated_attendees": 5000 },
+        { "type": "reroute_stage_rigging", "target": "stage_setup", "resource_id": "res_indoor_hall" },
+        { "type": "consolidate_catering", "target": "food_vendor", "resource_id": "res_indoor_hall" }
+      ],
+      "required_resources": ["Indoor Auditorium Hall B", "Two-Session Crowd Rotation Crew"],
+      "violations": []
+    }
+  ],
+  "comparison": {
+    "before": {
+      "impact_score": 89,
+      "affected_attendees": 5000,
+      "disrupted_arrangements": 7,
+      "schedule_delay_minutes": 120,
+      "recovery_cost_inr": 0
+    },
+    "after": {
+      "impact_score": 30,
+      "affected_attendees": 1000,
+      "disrupted_arrangements": 2,
+      "schedule_delay_minutes": 30,
+      "recovery_cost_inr": 80000
+    }
+  },
+  "recovered_graph_state": {
+    "outdoor_venue": "recovering",
+    "stage_setup": "healthy",
+    "audience_seating": "healthy",
+    "live_performance": "healthy",
+    "event_schedule": "warning",
+    "heated_shelter": "healthy",
+    "food_vendor": "degraded",
+    "equipment_vendor": "healthy",
+    "power_supply": "healthy",
+    "sound_system": "healthy",
+    "lighting_rig": "healthy",
+    "artist_lineup": "healthy",
+    "merchandise_supplier": "healthy",
+    "merchandise_booth": "healthy"
+  },
+  "activated_backup_nodes": ["outdoor_venue", "stage_setup", "audience_seating", "live_performance", "heated_shelter"]
+}

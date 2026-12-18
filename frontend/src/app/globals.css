@@ -1,0 +1,173 @@
+@import "tailwindcss";
+@import "@xyflow/react/dist/style.css";
+
+/* =====================================================================
+   Single source of truth for the entire website's color theme.
+   Edit the values in :root below and every page, card, navbar, sidebar,
+   button, input, toast, chart, and graph control updates automatically.
+   ===================================================================== */
+:root {
+  color-scheme: dark;
+
+  /* Core Brand & Surface Palette */
+  --bg-main: #0d172e;          /* Page background */
+  --bg-surface: #091124;       /* Navbar, sidebar, inputs, recessed panels */
+  --bg-card: #121e3a;          /* Cards & primary panels */
+  --bg-elevated: #18274a;      /* Active nav item & hover fills */
+  --bg-card-hover: #0f1a33;    /* Subtle row/accordion hover */
+  --border-main: #1f3259;      /* 1px structural borders & dividers */
+
+  /* Typography */
+  --text-primary: #e5dcc6;     /* Main headings & body text */
+  --text-secondary: #98a8be;   /* Subtitles, labels & metadata */
+  --text-muted: #6e82a3;       /* Placeholders & inactive log lines */
+
+  /* Accents */
+  --accent: #98a8be;           /* Primary buttons, outlines & active indicators */
+  --accent-hover: #b2c0d1;     /* Primary button hover */
+  --accent-ai: #8b6fe8;        /* AI Recovery actions & highlights */
+
+  /* Semantic Status Colors */
+  --status-healthy: #1ca34e;
+  --status-warning: #d98706;
+  --status-degraded: #d95e0d;
+  --status-failed: #d43535;
+
+  /* Graph Chrome */
+  --graph-grid: #172647;
+  --graph-edge-required: #3a517c;
+  --graph-edge-optional: #26395c;
+  --graph-mask: color-mix(in srgb, var(--bg-main) 75%, transparent);
+
+  scrollbar-color: var(--border-main) var(--bg-main);
+}
+
+@theme inline {
+  --color-main: var(--bg-main);
+  --color-surface: var(--bg-surface);
+  --color-card: var(--bg-card);
+  --color-elevated: var(--bg-elevated);
+  --color-card-hover: var(--bg-card-hover);
+  --color-border-main: var(--border-main);
+  --color-fg: var(--text-primary);
+  --color-fg-secondary: var(--text-secondary);
+  --color-fg-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-ai: var(--accent-ai);
+  --color-midnight: var(--bg-main);
+  --color-deepnavy: var(--bg-surface);
+  --color-slatecard: var(--bg-card);
+  --color-slateborder: var(--border-main);
+  --color-ice: var(--accent);
+  --color-aiviolet: var(--accent-ai);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-kalnia), Georgia, serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+h1,
+h2 {
+  font-family: var(--font-display);
+}
+
+html,
+body {
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  min-height: 100%;
+}
+
+/* Custom frozen-in-snow crystal cursor on mouse/trackpad devices */
+@media (pointer: fine) {
+  html,
+  body {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cdefs%3E%3ClinearGradient id='ice' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23f4fbff'/%3E%3Cstop offset='52%25' stop-color='%239ad0ff'/%3E%3Cstop offset='100%25' stop-color='%233d82cf'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M3 2 L20 12 L13.5 14 L17 22.5 L13.2 24 L9.7 15.5 L4.5 20.2 Z' fill='url(%23ice)' stroke='%230b1c38' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M3 2 L12.5 7.5 L8.8 9.2 L5.2 7 Z' fill='%23ffffff' opacity='0.96'/%3E%3Cpath d='M13.5 14 L16 12.8 L11.5 10.2' fill='none' stroke='%23e8f6ff' stroke-width='0.9' opacity='0.85'/%3E%3Ccircle cx='19.5' cy='6.5' r='1.1' fill='%23e6f4ff' opacity='0.9'/%3E%3Cpath d='M22 10 L22 12 M21 11 L23 11' stroke='%23ffffff' stroke-width='0.9' stroke-linecap='round' opacity='0.8'/%3E%3C/svg%3E") 3 2, default;
+  }
+
+  a,
+  button,
+  [role="button"],
+  select,
+  summary,
+  input[type="checkbox"],
+  input[type="radio"],
+  label[for] {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cdefs%3E%3ClinearGradient id='iceP' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ffffff'/%3E%3Cstop offset='48%25' stop-color='%23bae4ff'/%3E%3Cstop offset='100%25' stop-color='%2359a4f0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M3 2 L20 12 L13.5 14 L17 22.5 L13.2 24 L9.7 15.5 L4.5 20.2 Z' fill='url(%23iceP)' stroke='%230b1c38' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M3 2 L13.2 8 L9 9.8 L4.6 7.5 Z' fill='%23ffffff'/%3E%3Cpath d='M20 4.5 L20 9.5 M17.5 7 L22.5 7 M18.3 5.3 L21.7 8.7 M21.7 5.3 L18.3 8.7' stroke='%23eaf6ff' stroke-width='1' stroke-linecap='round'/%3E%3C/svg%3E") 3 2, pointer;
+  }
+}
+
+.num,
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Native <dialog> scroll containment */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: color-mix(in srgb, var(--bg-surface) 82%, transparent);
+  backdrop-filter: blur(4px);
+}
+
+/* Dark React Flow overrides */
+.react-flow__attribution {
+  display: none;
+}
+
+.react-flow__controls {
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-main) !important;
+  border-radius: 10px !important;
+  overflow: hidden;
+}
+
+.react-flow__controls-button {
+  background: var(--bg-surface) !important;
+  border-bottom: 1px solid var(--border-main) !important;
+  color: var(--text-primary) !important;
+  fill: var(--text-primary) !important;
+}
+
+.react-flow__controls-button:hover {
+  background: var(--bg-card) !important;
+}
+
+.react-flow__minimap {
+  background: var(--bg-surface) !important;
+  border: 1px solid var(--border-main) !important;
+  border-radius: 10px !important;
+}
+
+/* Subtle border highlight for root failure nodes (no halo glow) */
+.sf-pulse-failed {
+  border-color: var(--status-failed);
+}
+
+/* Print stylesheet for Preventive Assessment Report */
+@media print {
+  :root {
+    color-scheme: light;
+  }
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-card {
+    background: #ffffff !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+    break-inside: avoid;
+  }
+  .print-muted {
+    color: #475569 !important;
+  }
+}

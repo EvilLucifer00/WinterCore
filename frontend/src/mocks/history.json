@@ -1,0 +1,38 @@
+[
+  {
+    "simulation_id": "sim_001",
+    "event_id": "evt_001",
+    "event_name": "Winter Solstice Music Festival 2026",
+    "scenario_label": "Outdoor Venue Unavailable",
+    "severity": "Critical",
+    "impact_score_before": 89,
+    "impact_score_after": 30,
+    "recovery_status": "Validated",
+    "recommended_strategy": "Split event into two staggered indoor sessions",
+    "executed_at": "2026-12-18T19:00:00Z"
+  },
+  {
+    "simulation_id": "sim_002",
+    "event_id": "evt_001",
+    "event_name": "Winter Solstice Music Festival 2026",
+    "scenario_label": "Power Failure (Main Grid)",
+    "severity": "Critical",
+    "impact_score_before": 85,
+    "impact_score_after": 18,
+    "recovery_status": "Validated",
+    "recommended_strategy": "Auto-switch to Dual 200kVA Silent Diesel Generators",
+    "executed_at": "2026-12-18T18:40:00Z"
+  },
+  {
+    "simulation_id": "sim_005",
+    "event_id": "evt_001",
+    "event_name": "Winter Solstice Music Festival 2026",
+    "scenario_label": "Unexpected Visitor Surge (+35%)",
+    "severity": "High",
+    "impact_score_before": 72,
+    "impact_score_after": 28,
+    "recovery_status": "Validated",
+    "recommended_strategy": "Open overflow standing fan pit + deploy 12 standby volunteers",
+    "executed_at": "2026-12-18T18:15:00Z"
+  }
+]
