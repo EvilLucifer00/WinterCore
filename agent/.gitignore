@@ -1,0 +1,55 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+ENV/
+env/
+*.egg-info/
+.installed.cfg
+*.egg
+pip-wheel-metadata/
+
+# Testing, Linting & Type Checking
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node / TypeScript Agent Tooling
+node_modules/
+dist/
+build/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Agent Artifacts, Local Memory & Vector Stores
+*.db
+*.sqlite
+*.sqlite3
+chroma_db/
+faiss_index/
+vectorstore/
+.cache/
+logs/
+*.log
+
+# Model Weights & Checkpoints
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.onnx
+*.gguf
+checkpoints/
+models/

@@ -1,0 +1,45 @@
+# Terraform / OpenTofu
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+!*.tfvars.json.example
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+tfplan
+*.tfplan
+
+# AWS CDK
+cdk.out/
+.cdk.staging/
+cdk-outputs.json
+
+# AWS SAM & Serverless
+.aws-sam/
+.serverless/
+packaged.yaml
+packaged.yml
+
+# Dependencies (CDK / Python / Node)
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Ansible
+*.retry
+
+# Credentials & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt

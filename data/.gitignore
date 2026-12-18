@@ -1,0 +1,50 @@
+# Data Directories
+raw/
+interim/
+processed/
+external/
+
+# Tabular & Columnar Data
+*.csv
+*.tsv
+*.parquet
+*.feather
+*.arrow
+*.orc
+*.xlsx
+*.xls
+
+# Scientific, Binary & Serialized Formats
+*.h5
+*.hdf5
+*.npy
+*.npz
+*.pkl
+*.pickle
+*.joblib
+*.avro
+
+# Archives & Large Downloads
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.gz
+*.bz2
+*.7z
+
+# Local Databases & Vector Indexes
+*.db
+*.sqlite
+*.sqlite3
+*.duckdb
+*.faiss
+
+# Notebooks & DVC Cache
+.ipynb_checkpoints/
+.dvc/cache/
+.dvc/tmp/
+
+# Keep documentation & schemas tracked
+!README.md
+!*.schema.json

@@ -1,0 +1,26 @@
+# Static Documentation Site Builds
+site/
+_build/
+.docusaurus/
+.vitepress/dist/
+.vitepress/cache/
+build/
+dist/
+out/
+
+# Node Tooling (Docusaurus / VitePress / Storybook)
+node_modules/
+.cache/
+
+# Python Tooling (MkDocs / Sphinx)
+__pycache__/
+.venv/
+venv/
+
+# Temporary Office / Editor Files
+~$*.doc
+~$*.docx
+~$*.pptx
+~$*.xlsx
+*.tmp
+*.bak
