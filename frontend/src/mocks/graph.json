@@ -1,0 +1,135 @@
+{
+  "event_id": "evt_001",
+  "nodes": [
+    {
+      "id": "outdoor_venue",
+      "label": "Outdoor Venue",
+      "type": "venue",
+      "status": "healthy",
+      "priority": "critical",
+      "attributes": { "capacity": 5000, "booking_cost_inr": 250000, "backup": "Indoor Auditorium (3,000 cap)" }
+    },
+    {
+      "id": "equipment_vendor",
+      "label": "Equipment Vendor",
+      "type": "vendor",
+      "status": "healthy",
+      "priority": "critical",
+      "attributes": { "booking_cost_inr": 30000, "backup": "Standby AV Partner" }
+    },
+    {
+      "id": "power_supply",
+      "label": "Power Supply",
+      "type": "resource",
+      "status": "healthy",
+      "priority": "critical",
+      "attributes": { "capacity": 300, "unit": "kVA", "backup": "Dual 200kVA Generators" }
+    },
+    {
+      "id": "artist_lineup",
+      "label": "Artist Lineup",
+      "type": "vendor",
+      "status": "healthy",
+      "priority": "critical",
+      "attributes": { "booking_cost_inr": 150000 }
+    },
+    {
+      "id": "merchandise_supplier",
+      "label": "Merchandise Supplier",
+      "type": "vendor",
+      "status": "healthy",
+      "priority": "medium",
+      "attributes": { "stock": 1800 }
+    },
+    {
+      "id": "stage_setup",
+      "label": "Stage Setup",
+      "type": "infrastructure",
+      "status": "healthy",
+      "priority": "critical",
+      "attributes": { "capacity": 2400, "booking_cost_inr": 110000 }
+    },
+    {
+      "id": "audience_seating",
+      "label": "Audience Seating",
+      "type": "arrangement",
+      "status": "healthy",
+      "priority": "critical",
+      "attributes": { "capacity": 5000, "booking_cost_inr": 45000 }
+    },
+    {
+      "id": "sound_system",
+      "label": "Sound System",
+      "type": "resource",
+      "status": "healthy",
+      "priority": "critical",
+      "attributes": { "quantity": 4, "booking_cost_inr": 75000 }
+    },
+    {
+      "id": "lighting_rig",
+      "label": "Lighting Rig",
+      "type": "resource",
+      "status": "healthy",
+      "priority": "high",
+      "attributes": { "quantity": 6, "booking_cost_inr": 55000 }
+    },
+    {
+      "id": "heated_shelter",
+      "label": "Heated Shelter",
+      "type": "resource",
+      "status": "healthy",
+      "priority": "high",
+      "attributes": { "quantity": 8, "capacity": 1200 }
+    },
+    {
+      "id": "food_vendor",
+      "label": "Food Counters",
+      "type": "vendor",
+      "status": "healthy",
+      "priority": "high",
+      "attributes": { "quantity": 10, "capacity": 5000 }
+    },
+    {
+      "id": "merchandise_booth",
+      "label": "Merchandise Booth",
+      "type": "arrangement",
+      "status": "healthy",
+      "priority": "medium",
+      "attributes": { "quantity": 3, "stock": 1800, "expected_demand": 1600 }
+    },
+    {
+      "id": "live_performance",
+      "label": "Live Performance",
+      "type": "activity",
+      "status": "healthy",
+      "priority": "critical",
+      "attributes": { "expected_demand": 5000 }
+    },
+    {
+      "id": "event_schedule",
+      "label": "Event Schedule",
+      "type": "activity",
+      "status": "healthy",
+      "priority": "critical",
+      "attributes": { "duration_minutes": 240 }
+    }
+  ],
+  "edges": [
+    { "id": "edge_001", "source": "outdoor_venue", "target": "stage_setup", "type": "all_required", "required": true },
+    { "id": "edge_002", "source": "outdoor_venue", "target": "audience_seating", "type": "all_required", "required": true },
+    { "id": "edge_003", "source": "outdoor_venue", "target": "heated_shelter", "type": "any_alternative", "required": false },
+    { "id": "edge_004", "source": "outdoor_venue", "target": "food_vendor", "type": "minimum_capacity", "required": true },
+    { "id": "edge_005", "source": "equipment_vendor", "target": "stage_setup", "type": "all_required", "required": true },
+    { "id": "edge_006", "source": "equipment_vendor", "target": "sound_system", "type": "all_required", "required": true },
+    { "id": "edge_007", "source": "power_supply", "target": "sound_system", "type": "all_required", "required": true },
+    { "id": "edge_008", "source": "power_supply", "target": "lighting_rig", "type": "all_required", "required": true },
+    { "id": "edge_009", "source": "power_supply", "target": "heated_shelter", "type": "all_required", "required": true },
+    { "id": "edge_010", "source": "stage_setup", "target": "live_performance", "type": "all_required", "required": true },
+    { "id": "edge_011", "source": "sound_system", "target": "live_performance", "type": "all_required", "required": true },
+    { "id": "edge_012", "source": "lighting_rig", "target": "live_performance", "type": "all_required", "required": true },
+    { "id": "edge_013", "source": "artist_lineup", "target": "live_performance", "type": "all_required", "required": true },
+    { "id": "edge_014", "source": "audience_seating", "target": "live_performance", "type": "minimum_capacity", "required": true },
+    { "id": "edge_015", "source": "live_performance", "target": "event_schedule", "type": "all_required", "required": true },
+    { "id": "edge_016", "source": "merchandise_supplier", "target": "merchandise_booth", "type": "all_required", "required": true }
+  ]
+}

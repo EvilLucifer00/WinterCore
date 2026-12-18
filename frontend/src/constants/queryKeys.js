@@ -1,0 +1,15 @@
+export const QUERY_KEYS = {
+  templates: ["templates"],
+  templateByOccasion: (occasion) => ["templates", occasion],
+  events: ["events"],
+  event: (eventId) => ["events", eventId],
+  graph: (eventId) => ["events", eventId, "graph"],
+  scenarios: (eventId) => ["events", eventId, "scenarios"],
+  simulations: ["simulations"],
+  simulation: (simulationId) => ["simulations", simulationId],
+  simulationLogs: (simulationId) => ["simulations", simulationId, "logs"],
+  batchSimulation: (eventId) => ["events", eventId, "batch-simulation"],
+  recovery: (simulationId) => ["simulations", simulationId, "recovery"],
+  comparison: (simulationId) => ["simulations", simulationId, "comparison"],
+  report: (simulationId) => ["simulations", simulationId, "report"],
+};

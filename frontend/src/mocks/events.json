@@ -1,0 +1,218 @@
+[
+  {
+    "id": "evt_001",
+    "name": "Winter Solstice Music Festival 2026",
+    "occasion": "concert",
+    "location": "Jawaharlal Nehru Stadium Grounds, New Delhi",
+    "start_datetime": "2026-12-21T18:00",
+    "duration_minutes": 240,
+    "expected_attendees": 5000,
+    "venue_type": "outdoor",
+    "budget_inr": 1000000,
+    "emergency_budget_inr": 100000,
+    "available_volunteers": 45,
+    "time_until_event_minutes": 180,
+    "description": "Flagship winter open-air concert featuring 3-stage rigging, live headliner, winter heating zones, and merchandise plaza.",
+    "status": "graph_confirmed",
+    "created_at": "2026-12-18T14:30:00Z",
+    "arrangements": [
+      {
+        "id": "outdoor_venue",
+        "name": "Outdoor Venue",
+        "category": "venue",
+        "type": "venue",
+        "priority": "critical",
+        "available": true,
+        "attributes": { "capacity": 5000, "booking_cost_inr": 250000, "expected_demand": 5000 }
+      },
+      {
+        "id": "indoor_backup",
+        "name": "Indoor Venue Backup",
+        "category": "venue",
+        "type": "venue",
+        "priority": "high",
+        "available": true,
+        "attributes": { "capacity": 3000, "booking_cost_inr": 40000 }
+      },
+      {
+        "id": "equipment_vendor",
+        "name": "AV Equipment Vendor",
+        "category": "infrastructure",
+        "type": "vendor",
+        "priority": "critical",
+        "available": true,
+        "attributes": { "booking_cost_inr": 30000 }
+      },
+      {
+        "id": "power_supply",
+        "name": "Main Power Supply",
+        "category": "power",
+        "type": "resource",
+        "priority": "critical",
+        "available": true,
+        "attributes": { "capacity": 300, "booking_cost_inr": 35000 }
+      },
+      {
+        "id": "stage_setup",
+        "name": "Stage Setup",
+        "category": "infrastructure",
+        "type": "infrastructure",
+        "priority": "critical",
+        "available": true,
+        "attributes": { "capacity": 2400, "booking_cost_inr": 110000 }
+      },
+      {
+        "id": "sound_system",
+        "name": "Sound System",
+        "category": "infrastructure",
+        "type": "resource",
+        "priority": "critical",
+        "available": true,
+        "attributes": { "quantity": 4, "booking_cost_inr": 75000 }
+      },
+      {
+        "id": "lighting_rig",
+        "name": "Lighting Rig",
+        "category": "infrastructure",
+        "type": "resource",
+        "priority": "high",
+        "available": true,
+        "attributes": { "quantity": 6, "booking_cost_inr": 55000 }
+      },
+      {
+        "id": "artist_lineup",
+        "name": "Headliner Artist",
+        "category": "entertainment",
+        "type": "vendor",
+        "priority": "critical",
+        "available": true,
+        "attributes": { "booking_cost_inr": 150000 }
+      },
+      {
+        "id": "audience_seating",
+        "name": "Audience Seating",
+        "category": "audience",
+        "type": "arrangement",
+        "priority": "critical",
+        "available": true,
+        "attributes": { "capacity": 5000, "booking_cost_inr": 45000 }
+      },
+      {
+        "id": "live_performance",
+        "name": "Live Performance",
+        "category": "entertainment",
+        "type": "activity",
+        "priority": "critical",
+        "available": true,
+        "attributes": { "expected_demand": 5000 }
+      },
+      {
+        "id": "event_schedule",
+        "name": "Event Schedule",
+        "category": "entertainment",
+        "type": "activity",
+        "priority": "critical",
+        "available": true,
+        "attributes": { "duration_minutes": 240 }
+      },
+      {
+        "id": "food_vendor",
+        "name": "Food Vendor",
+        "category": "food",
+        "type": "vendor",
+        "priority": "high",
+        "available": true,
+        "attributes": { "quantity": 10, "capacity": 5000, "booking_cost_inr": 60000 }
+      },
+      {
+        "id": "merchandise_supplier",
+        "name": "Merchandise Supplier",
+        "category": "merchandise",
+        "type": "vendor",
+        "priority": "medium",
+        "available": true,
+        "attributes": { "quantity": 2, "unit_cost_inr": 110 }
+      },
+      {
+        "id": "merchandise_booth",
+        "name": "Merchandise Booth",
+        "category": "merchandise",
+        "type": "arrangement",
+        "priority": "medium",
+        "available": true,
+        "attributes": { "quantity": 3, "stock": 1800, "expected_demand": 1600, "unit_cost_inr": 150 }
+      },
+      {
+        "id": "heated_shelter",
+        "name": "Heated Shelter Tents",
+        "category": "winter_prep",
+        "type": "resource",
+        "priority": "high",
+        "available": true,
+        "attributes": { "quantity": 8, "capacity": 1200, "booking_cost_inr": 32000 }
+      },
+      {
+        "id": "shuttle_service",
+        "name": "Shuttle Service",
+        "category": "transportation",
+        "type": "arrangement",
+        "priority": "medium",
+        "available": true,
+        "attributes": { "quantity": 12, "capacity": 1200, "booking_cost_inr": 40000 }
+      }
+    ],
+    "resources": [
+      {
+        "id": "res_indoor_hall",
+        "name": "Indoor Auditorium Hall B",
+        "primary_resource_id": "outdoor_venue",
+        "available_quantity": 1,
+        "backup_capacity": 3000,
+        "activation_cost_inr": 60000,
+        "activation_time_minutes": 90,
+        "availability_status": "standby"
+      },
+      {
+        "id": "res_split_session_ops",
+        "name": "Two-Session Crowd Rotation Crew",
+        "primary_resource_id": "outdoor_venue",
+        "available_quantity": 1,
+        "backup_capacity": 5000,
+        "activation_cost_inr": 80000,
+        "activation_time_minutes": 30,
+        "availability_status": "confirmed"
+      },
+      {
+        "id": "res_diesel_gen",
+        "name": "Dual 200kVA Silent Diesel Generators",
+        "primary_resource_id": "power_supply",
+        "available_quantity": 2,
+        "backup_capacity": 400,
+        "activation_cost_inr": 45000,
+        "activation_time_minutes": 15,
+        "availability_status": "standby"
+      }
+    ],
+    "dependencies": []
+  },
+  {
+    "id": "evt_002",
+    "name": "Royal Snowfall Wedding Gala",
+    "occasion": "wedding",
+    "location": "Udaipur Lakefront Palace Grounds",
+    "start_datetime": "2026-12-24T19:00",
+    "duration_minutes": 360,
+    "expected_attendees": 600,
+    "venue_type": "hybrid",
+    "budget_inr": 1500000,
+    "emergency_budget_inr": 200000,
+    "available_volunteers": 28,
+    "time_until_event_minutes": 300,
+    "description": "Evening winter wedding reception with outdoor mandap, live catering, and indoor banquet contingency.",
+    "status": "draft",
+    "created_at": "2026-12-18T11:15:00Z",
+    "arrangements": [],
+    "resources": [],
+    "dependencies": []
+  }
+]

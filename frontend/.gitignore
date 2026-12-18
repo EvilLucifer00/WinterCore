@@ -13,6 +13,7 @@ out/
 .output/
 .svelte-kit/
 .astro/
+.vercel
 
 # Caches & Tooling
 .vite/
@@ -21,11 +22,13 @@ out/
 .cache/
 .eslintcache
 *.tsbuildinfo
+next-env.d.ts
 
 # Testing & Coverage
 coverage/
 playwright-report/
 test-results/
+.agents
 
 # Environment Variables
 .env

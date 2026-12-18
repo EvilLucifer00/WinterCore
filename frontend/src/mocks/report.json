@@ -1,0 +1,92 @@
+{
+  "report_id": "rep_001",
+  "simulation_id": "sim_001",
+  "event_id": "evt_001",
+  "generated_at": "2026-12-18T19:20:00Z",
+  "event_summary": {
+    "name": "Winter Solstice Music Festival 2026",
+    "occasion": "Music Concert",
+    "location": "Jawaharlal Nehru Stadium Grounds, New Delhi",
+    "expected_attendees": 5000,
+    "total_budget_inr": 1000000,
+    "emergency_budget_inr": 100000,
+    "arrangements_count": 16,
+    "backups_count": 3
+  },
+  "failure_scenario": {
+    "title": "Outdoor Venue Unavailable",
+    "root_cause": "Outdoor Venue closed by municipal winter storm advisory 90 minutes prior to gates opening.",
+    "direct_dependencies": ["Stage Setup", "Audience Seating", "Heated Shelter", "Food Counters"],
+    "indirect_dependencies": ["Live Performance", "Event Schedule"],
+    "impact_score_before": 89,
+    "impact_score_after": 30
+  },
+  "strategies_evaluated": [
+    {
+      "title": "Move everyone indoors (Single session)",
+      "cost_inr": 60000,
+      "status": "Rejected",
+      "reason": "Indoor Auditorium Hall B holds 3,000 attendees; leaves 2,000 attendees unaccommodated."
+    },
+    {
+      "title": "Book additional auxiliary dome venue",
+      "cost_inr": 120000,
+      "status": "Rejected",
+      "reason": "Exceeds ₹1,00,000 emergency reserve by ₹20,000 and setup requires 150 minutes."
+    },
+    {
+      "title": "Split event into two staggered indoor sessions",
+      "cost_inr": 80000,
+      "status": "Recommended",
+      "reason": "Fits 2,500 attendees per session inside Hall B, stays within ₹1,00,000 reserve, activates in 30 minutes."
+    }
+  ],
+  "recommended_strategy": {
+    "title": "Split event into two staggered indoor sessions",
+    "required_contingency_budget_inr": 80000,
+    "activation_time_minutes": 30,
+    "residual_schedule_delay_minutes": 30
+  },
+  "remaining_vulnerabilities": [
+    "Food counter throughput drops by 20% during indoor foyer consolidation.",
+    "30-minute turnaround window between Session 1 exit and Session 2 entry requires strict gate marshaling."
+  ],
+  "preventive_checklist": [
+    {
+      "id": "chk_1",
+      "task": "Confirm backup Indoor Auditorium Hall B retainer & weather-hold clause.",
+      "priority": "Critical",
+      "owner": "Venue Ops"
+    },
+    {
+      "id": "chk_2",
+      "task": "Reserve standby AV equipment rigging crew for 30-minute indoor turnaround.",
+      "priority": "Critical",
+      "owner": "Infrastructure Lead"
+    },
+    {
+      "id": "chk_3",
+      "task": "Verify dual 200kVA diesel generator fuel & auto-transfer switch.",
+      "priority": "High",
+      "owner": "Power & Utilities"
+    },
+    {
+      "id": "chk_4",
+      "task": "Lock ₹1,00,000 liquid contingency reserve for emergency crew activation.",
+      "priority": "Critical",
+      "owner": "Finance"
+    },
+    {
+      "id": "chk_5",
+      "task": "Prepare two-session digital ticketing & SMS crowd-wave notification schedule.",
+      "priority": "High",
+      "owner": "Audience Ops"
+    },
+    {
+      "id": "chk_6",
+      "task": "Pre-stage 400 extra winter hoodie units at indoor foyer merchandise kiosk.",
+      "priority": "Medium",
+      "owner": "Merchandise"
+    }
+  ]
+}

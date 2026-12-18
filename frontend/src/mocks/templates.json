@@ -1,0 +1,517 @@
+[
+  {
+    "id": "wedding",
+    "name": "Winter Wedding",
+    "description": "Catering, guest accommodation, decorations and transportation",
+    "default_attendees": 600,
+    "default_budget_inr": 1500000,
+    "default_emergency_budget_inr": 200000,
+    "default_duration_minutes": 360,
+    "default_venue_type": "hybrid",
+    "categories": [
+      {
+        "id": "venue",
+        "label": "Venue & Shelter",
+        "arrangements": [
+          {
+            "id": "outdoor_lawn",
+            "label": "Outdoor Heritage Lawn",
+            "category": "venue",
+            "priority": "critical",
+            "defaultSelected": true,
+            "depends_on": [],
+            "fields": [
+              { "name": "capacity", "label": "Guest Capacity", "type": "number", "required": true, "min": 1, "defaultValue": 650 },
+              { "name": "booking_cost_inr", "label": "Booking Cost", "type": "currency", "required": true, "min": 0, "defaultValue": 350000 },
+              { "name": "expected_demand", "label": "Expected Guests", "type": "number", "required": true, "min": 1, "defaultValue": 600 }
+            ]
+          },
+          {
+            "id": "indoor_banquet",
+            "label": "Indoor Banquet Backup",
+            "category": "venue",
+            "priority": "high",
+            "defaultSelected": true,
+            "depends_on": [],
+            "fields": [
+              { "name": "capacity", "label": "Hall Capacity", "type": "number", "required": true, "min": 1, "defaultValue": 450 },
+              { "name": "booking_cost_inr", "label": "Retainer Cost", "type": "currency", "required": true, "min": 0, "defaultValue": 80000 }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "food",
+        "label": "Catering & Hospitality",
+        "arrangements": [
+          {
+            "id": "royal_catering",
+            "label": "Royal Winter Catering",
+            "category": "food",
+            "priority": "critical",
+            "defaultSelected": true,
+            "depends_on": ["outdoor_lawn", "main_power"],
+            "fields": [
+              { "name": "quantity", "label": "Counters", "type": "number", "required": true, "min": 1, "defaultValue": 6 },
+              { "name": "capacity", "label": "Plates Capacity", "type": "number", "required": true, "min": 1, "defaultValue": 700 },
+              { "name": "booking_cost_inr", "label": "Catering Cost", "type": "currency", "required": true, "min": 0, "defaultValue": 420000 },
+              { "name": "expected_demand", "label": "Expected Plates", "type": "number", "required": true, "min": 1, "defaultValue": 600 }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "decor",
+        "label": "Decor & Ritual Infrastructure",
+        "arrangements": [
+          {
+            "id": "mandap_stage",
+            "label": "Floral Mandap & Stage",
+            "category": "decor",
+            "priority": "critical",
+            "defaultSelected": true,
+            "depends_on": ["outdoor_lawn"],
+            "fields": [
+              { "name": "booking_cost_inr", "label": "Decor Cost", "type": "currency", "required": true, "min": 0, "defaultValue": 180000 },
+              { "name": "setup_time_minutes", "label": "Setup Lead Time (min)", "type": "number", "required": true, "min": 15, "defaultValue": 240 }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "power",
+        "label": "Power & Heating",
+        "arrangements": [
+          {
+            "id": "main_power",
+            "label": "Main Grid Supply",
+            "category": "power",
+            "priority": "critical",
+            "defaultSelected": true,
+            "depends_on": [],
+            "fields": [
+              { "name": "capacity", "label": "Load Capacity (kVA)", "type": "number", "required": true, "min": 10, "defaultValue": 125 },
+              { "name": "booking_cost_inr", "label": "Utility Cost", "type": "currency", "required": true, "min": 0, "defaultValue": 35000 }
+            ]
+          },
+          {
+            "id": "patio_heaters",
+            "label": "Outdoor Patio Heaters",
+            "category": "power",
+            "priority": "high",
+            "defaultSelected": true,
+            "depends_on": ["main_power", "outdoor_lawn"],
+            "fields": [
+              { "name": "quantity", "label": "Heater Units", "type": "number", "required": true, "min": 1, "defaultValue": 24 },
+              { "name": "unit_cost_inr", "label": "Unit Rental", "type": "currency", "required": true, "min": 0, "defaultValue": 1500 }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "transportation",
+        "label": "Guest Transportation",
+        "arrangements": [
+          {
+            "id": "guest_shuttles",
+            "label": "Airport & Hotel Shuttles",
+            "category": "transportation",
+            "priority": "high",
+            "defaultSelected": true,
+            "depends_on": [],
+            "fields": [
+              { "name": "quantity", "label": "Coaches", "type": "number", "required": true, "min": 1, "defaultValue": 8 },
+              { "name": "capacity", "label": "Total Seats", "type": "number", "required": true, "min": 1, "defaultValue": 320 },
+              { "name": "booking_cost_inr", "label": "Fleet Cost", "type": "currency", "required": true, "min": 0, "defaultValue": 65000 }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "carnival",
+    "name": "Christmas Carnival",
+    "description": "Attractions, merchandise, food stalls and festive infrastructure",
+    "default_attendees": 3500,
+    "default_budget_inr": 1200000,
+    "default_emergency_budget_inr": 150000,
+    "default_duration_minutes": 480,
+    "default_venue_type": "outdoor",
+    "categories": [
+      {
+        "id": "venue",
+        "label": "Carnival Grounds",
+        "arrangements": [
+          {
+            "id": "festival_plaza",
+            "label": "Open-Air Festival Plaza",
+            "category": "venue",
+            "priority": "critical",
+            "defaultSelected": true,
+            "depends_on": [],
+            "fields": [
+              { "name": "capacity", "label": "Crowd Capacity", "type": "number", "required": true, "min": 1, "defaultValue": 4000 },
+              { "name": "booking_cost_inr", "label": "Grounds Lease", "type": "currency", "required": true, "min": 0, "defaultValue": 260000 }
+            ]
+          },
+          {
+            "id": "winter_pavilion",
+            "label": "Covered Winter Pavilion",
+            "category": "venue",
+            "priority": "high",
+            "defaultSelected": true,
+            "depends_on": [],
+            "fields": [
+              { "name": "capacity", "label": "Shelter Capacity", "type": "number", "required": true, "min": 1, "defaultValue": 2200 },
+              { "name": "booking_cost_inr", "label": "Pavilion Cost", "type": "currency", "required": true, "min": 0, "defaultValue": 110000 }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "attractions",
+        "label": "Festive Attractions",
+        "arrangements": [
+          {
+            "id": "ferris_wheel",
+            "label": "Illuminated Ferris Wheel",
+            "category": "attractions",
+            "priority": "high",
+            "defaultSelected": true,
+            "depends_on": ["festival_plaza", "carnival_power"],
+            "fields": [
+              { "name": "capacity", "label": "Hourly Riders", "type": "number", "required": true, "min": 1, "defaultValue": 300 },
+              { "name": "booking_cost_inr", "label": "Ride Lease", "type": "currency", "required": true, "min": 0, "defaultValue": 190000 }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "food",
+        "label": "Food & Beverage Stalls",
+        "arrangements": [
+          {
+            "id": "festive_food_court",
+            "label": "Winter Food & Cocoa Stalls",
+            "category": "food",
+            "priority": "high",
+            "defaultSelected": true,
+            "depends_on": ["festival_plaza", "carnival_power"],
+            "fields": [
+              { "name": "quantity", "label": "Stalls", "type": "number", "required": true, "min": 1, "defaultValue": 14 },
+              { "name": "capacity", "label": "Servings / Hour", "type": "number", "required": true, "min": 1, "defaultValue": 1200 },
+              { "name": "booking_cost_inr", "label": "Vendor Fee", "type": "currency", "required": true, "min": 0, "defaultValue": 140000 }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "merchandise",
+        "label": "Merchandise",
+        "arrangements": [
+          {
+            "id": "holiday_merch",
+            "label": "Holiday Gift & Apparel Booth",
+            "category": "merchandise",
+            "priority": "medium",
+            "defaultSelected": true,
+            "depends_on": ["festival_plaza"],
+            "fields": [
+              { "name": "quantity", "label": "Booths", "type": "number", "required": true, "min": 1, "defaultValue": 4 },
+              { "name": "stock", "label": "Available Stock", "type": "number", "required": true, "min": 0, "defaultValue": 1500 },
+              { "name": "expected_demand", "label": "Expected Demand", "type": "number", "required": true, "min": 0, "defaultValue": 1200 },
+              { "name": "unit_cost_inr", "label": "Cost Per Unit", "type": "currency", "required": true, "min": 0, "defaultValue": 120 }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "power",
+        "label": "Power & Lighting",
+        "arrangements": [
+          {
+            "id": "carnival_power",
+            "label": "Primary Distribution Grid",
+            "category": "power",
+            "priority": "critical",
+            "defaultSelected": true,
+            "depends_on": [],
+            "fields": [
+              { "name": "capacity", "label": "Capacity (kVA)", "type": "number", "required": true, "min": 10, "defaultValue": 250 },
+              { "name": "booking_cost_inr", "label": "Power Setup", "type": "currency", "required": true, "min": 0, "defaultValue": 85000 }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "concert",
+    "name": "Music Concert",
+    "description": "Stage, performers, audience and equipment",
+    "default_attendees": 5000,
+    "default_budget_inr": 1000000,
+    "default_emergency_budget_inr": 100000,
+    "default_duration_minutes": 240,
+    "default_venue_type": "outdoor",
+    "categories": [
+      {
+        "id": "venue",
+        "label": "Venue",
+        "arrangements": [
+          {
+            "id": "outdoor_venue",
+            "label": "Outdoor Venue",
+            "category": "venue",
+            "priority": "critical",
+            "defaultSelected": true,
+            "depends_on": [],
+            "fields": [
+              { "name": "capacity", "label": "Venue Capacity", "type": "number", "required": true, "min": 1, "defaultValue": 5000 },
+              { "name": "booking_cost_inr", "label": "Booking Cost", "type": "currency", "required": true, "min": 0, "defaultValue": 250000 },
+              { "name": "expected_demand", "label": "Expected Attendance", "type": "number", "required": true, "min": 1, "defaultValue": 5000 }
+            ]
+          },
+          {
+            "id": "indoor_backup",
+            "label": "Indoor Venue Backup",
+            "category": "venue",
+            "priority": "high",
+            "defaultSelected": true,
+            "depends_on": [],
+            "fields": [
+              { "name": "capacity", "label": "Indoor Capacity", "type": "number", "required": true, "min": 1, "defaultValue": 3000 },
+              { "name": "booking_cost_inr", "label": "Hold Deposit", "type": "currency", "required": true, "min": 0, "defaultValue": 40000 }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "infrastructure",
+        "label": "Infrastructure",
+        "arrangements": [
+          {
+            "id": "stage_setup",
+            "label": "Stage Setup",
+            "category": "infrastructure",
+            "priority": "critical",
+            "defaultSelected": true,
+            "depends_on": ["outdoor_venue", "equipment_vendor"],
+            "fields": [
+              { "name": "capacity", "label": "Stage Footprint (sq ft)", "type": "number", "required": true, "min": 100, "defaultValue": 2400 },
+              { "name": "booking_cost_inr", "label": "Rigging Cost", "type": "currency", "required": true, "min": 0, "defaultValue": 110000 }
+            ]
+          },
+          {
+            "id": "sound_system",
+            "label": "Sound System",
+            "category": "infrastructure",
+            "priority": "critical",
+            "defaultSelected": true,
+            "depends_on": ["power_supply", "equipment_vendor"],
+            "fields": [
+              { "name": "quantity", "label": "Line Arrays", "type": "number", "required": true, "min": 1, "defaultValue": 4 },
+              { "name": "booking_cost_inr", "label": "Audio Rental", "type": "currency", "required": true, "min": 0, "defaultValue": 75000 }
+            ]
+          },
+          {
+            "id": "lighting_rig",
+            "label": "Lighting Rig",
+            "category": "infrastructure",
+            "priority": "high",
+            "defaultSelected": true,
+            "depends_on": ["power_supply", "stage_setup"],
+            "fields": [
+              { "name": "quantity", "label": "Truss Towers", "type": "number", "required": true, "min": 1, "defaultValue": 6 },
+              { "name": "booking_cost_inr", "label": "Lighting Rental", "type": "currency", "required": true, "min": 0, "defaultValue": 55000 }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "entertainment",
+        "label": "Entertainment",
+        "arrangements": [
+          {
+            "id": "artist_lineup",
+            "label": "Headliner Artist",
+            "category": "entertainment",
+            "priority": "critical",
+            "defaultSelected": true,
+            "depends_on": [],
+            "fields": [
+              { "name": "booking_cost_inr", "label": "Artist Fee", "type": "currency", "required": true, "min": 0, "defaultValue": 150000 }
+            ]
+          },
+          {
+            "id": "live_performance",
+            "label": "Live Performance",
+            "category": "entertainment",
+            "priority": "critical",
+            "defaultSelected": true,
+            "depends_on": ["stage_setup", "sound_system", "lighting_rig", "artist_lineup"],
+            "fields": [
+              { "name": "expected_demand", "label": "Target Audience", "type": "number", "required": true, "min": 1, "defaultValue": 5000 }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "audience",
+        "label": "Audience",
+        "arrangements": [
+          {
+            "id": "audience_seating",
+            "label": "Audience Seating & Fan Pit",
+            "category": "audience",
+            "priority": "critical",
+            "defaultSelected": true,
+            "depends_on": ["outdoor_venue"],
+            "fields": [
+              { "name": "capacity", "label": "Total Seats + Standing", "type": "number", "required": true, "min": 1, "defaultValue": 5000 },
+              { "name": "booking_cost_inr", "label": "Barricade & Seating Cost", "type": "currency", "required": true, "min": 0, "defaultValue": 45000 }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "power",
+        "label": "Power",
+        "arrangements": [
+          {
+            "id": "power_supply",
+            "label": "Main Power Supply",
+            "category": "power",
+            "priority": "critical",
+            "defaultSelected": true,
+            "depends_on": [],
+            "fields": [
+              { "name": "capacity", "label": "Load Capacity (kVA)", "type": "number", "required": true, "min": 10, "defaultValue": 300 },
+              { "name": "booking_cost_inr", "label": "Power Cost", "type": "currency", "required": true, "min": 0, "defaultValue": 35000 }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "food",
+        "label": "Food & Vendors",
+        "arrangements": [
+          {
+            "id": "food_vendor",
+            "label": "Food & Beverage Counters",
+            "category": "food",
+            "priority": "high",
+            "defaultSelected": true,
+            "depends_on": ["outdoor_venue", "power_supply"],
+            "fields": [
+              { "name": "quantity", "label": "Vendor Counters", "type": "number", "required": true, "min": 1, "defaultValue": 10 },
+              { "name": "capacity", "label": "Serving Capacity", "type": "number", "required": true, "min": 1, "defaultValue": 5000 },
+              { "name": "booking_cost_inr", "label": "Vendor Contract", "type": "currency", "required": true, "min": 0, "defaultValue": 60000 },
+              { "name": "expected_demand", "label": "Expected Orders", "type": "number", "required": true, "min": 0, "defaultValue": 4200 }
+            ]
+          },
+          {
+            "id": "equipment_vendor",
+            "label": "AV Equipment Vendor",
+            "category": "infrastructure",
+            "priority": "critical",
+            "defaultSelected": true,
+            "depends_on": [],
+            "fields": [
+              { "name": "booking_cost_inr", "label": "Logistics Retainer", "type": "currency", "required": true, "min": 0, "defaultValue": 30000 }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "merchandise",
+        "label": "Merchandise",
+        "arrangements": [
+          {
+            "id": "merchandise_booth",
+            "label": "Merchandise Booth",
+            "category": "merchandise",
+            "priority": "medium",
+            "defaultSelected": true,
+            "depends_on": ["merchandise_supplier"],
+            "fields": [
+              { "name": "quantity", "label": "Booth Count", "type": "number", "required": true, "min": 1, "defaultValue": 3 },
+              { "name": "stock", "label": "Available Stock", "type": "number", "required": true, "min": 0, "defaultValue": 1800 },
+              { "name": "expected_demand", "label": "Expected Demand", "type": "number", "required": true, "min": 0, "defaultValue": 1600 },
+              { "name": "unit_cost_inr", "label": "Cost Per Unit", "type": "currency", "required": true, "min": 0, "defaultValue": 150 }
+            ]
+          },
+          {
+            "id": "merchandise_supplier",
+            "label": "Merchandise Supplier",
+            "category": "merchandise",
+            "priority": "medium",
+            "defaultSelected": true,
+            "depends_on": [],
+            "fields": [
+              { "name": "quantity", "label": "Supply Trucks", "type": "number", "required": true, "min": 1, "defaultValue": 2 },
+              { "name": "unit_cost_inr", "label": "Wholesale Unit Cost", "type": "currency", "required": true, "min": 0, "defaultValue": 110 }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "transportation",
+        "label": "Transportation",
+        "arrangements": [
+          {
+            "id": "shuttle_service",
+            "label": "Shuttle Service",
+            "category": "transportation",
+            "priority": "medium",
+            "defaultSelected": true,
+            "depends_on": [],
+            "fields": [
+              { "name": "quantity", "label": "Shuttle Buses", "type": "number", "required": true, "min": 1, "defaultValue": 12 },
+              { "name": "capacity", "label": "Passengers / Hour", "type": "number", "required": true, "min": 1, "defaultValue": 1200 },
+              { "name": "booking_cost_inr", "label": "Fleet Cost", "type": "currency", "required": true, "min": 0, "defaultValue": 40000 }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "winter_prep",
+        "label": "Winter Preparation",
+        "arrangements": [
+          {
+            "id": "heated_shelter",
+            "label": "Heated Shelter Tents",
+            "category": "winter_prep",
+            "priority": "high",
+            "defaultSelected": true,
+            "depends_on": ["power_supply", "outdoor_venue"],
+            "fields": [
+              { "name": "quantity", "label": "Heated Tents", "type": "number", "required": true, "min": 1, "defaultValue": 8 },
+              { "name": "capacity", "label": "Warmth Capacity", "type": "number", "required": true, "min": 1, "defaultValue": 1200 },
+              { "name": "booking_cost_inr", "label": "Tent Rental", "type": "currency", "required": true, "min": 0, "defaultValue": 32000 }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "staffing",
+        "label": "Staffing",
+        "arrangements": [
+          {
+            "id": "volunteers_crew",
+            "label": "Volunteers & Technical Staff",
+            "category": "staffing",
+            "priority": "high",
+            "defaultSelected": true,
+            "depends_on": [],
+            "fields": [
+              { "name": "quantity", "label": "Assigned Crew", "type": "number", "required": true, "min": 1, "defaultValue": 45 },
+              { "name": "booking_cost_inr", "label": "Crew Stipend", "type": "currency", "required": true, "min": 0, "defaultValue": 28000 }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]
