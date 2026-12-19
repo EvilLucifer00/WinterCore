@@ -1,0 +1,23 @@
+{
+  "snapshot_id": "snap_001",
+  "replay_id": "replay_002",
+  "status": "completed",
+  "impact_before": 89,
+  "impact_after": 30,
+  "cost_inr": 80000,
+  "activation_time_minutes": 100,
+  "metrics_after": {
+    "affected_attendees": 0,
+    "disrupted_arrangements": 1,
+    "schedule_delay_minutes": 20
+  },
+  "remaining_failures": ["event_schedule"],
+  "node_statuses": {
+    "outdoor_venue": "failed",
+    "stage_setup": "healthy",
+    "audience_seating": "healthy",
+    "live_performance": "healthy",
+    "event_schedule": "degraded"
+  }
+}
+

@@ -1,0 +1,24 @@
+{
+  "snapshot_id": "snap_002",
+  "replay_id": "wedding_replay_a",
+  "status": "completed",
+  "impact_before": 89,
+  "impact_after": 45,
+  "cost_inr": 60000,
+  "activation_time_minutes": 90,
+  "metrics_after": {
+    "affected_attendees": 0,
+    "disrupted_arrangements": 1,
+    "schedule_delay_minutes": 30
+  },
+  "remaining_failures": [
+    "event_schedule"
+  ],
+  "node_statuses": {
+    "outdoor_venue": "failed",
+    "ceremony_setup": "healthy",
+    "audience_seating": "healthy",
+    "wedding_ceremony": "healthy",
+    "event_schedule": "degraded"
+  }
+}

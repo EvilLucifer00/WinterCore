@@ -1,0 +1,68 @@
+{
+  "event_id": "evt_concert_001",
+  "simulation_id": "sim_001",
+  "snapshot_id": "snap_001",
+  "event": {
+    "name": "Kolkata Winter Concert",
+    "occasion": "concert",
+    "expected_attendees": 5000,
+    "emergency_budget_inr": 100000,
+    "time_until_event_minutes": 120
+  },
+  "failure": {
+    "type": "venue_unavailable",
+    "cause": "winter_rainfall",
+    "root_cause": "outdoor_venue",
+    "directly_affected": ["stage_setup", "audience_seating"],
+    "indirectly_affected": ["live_performance", "event_schedule"],
+    "failure_paths": [
+      ["outdoor_venue", "stage_setup", "live_performance", "event_schedule"],
+      ["outdoor_venue", "audience_seating"]
+    ]
+  },
+  "graph": {
+    "nodes": [
+      {"id": "outdoor_venue", "label": "Outdoor venue", "status": "failed"},
+      {"id": "stage_setup", "label": "Stage setup", "status": "blocked"},
+      {"id": "audience_seating", "label": "Audience seating", "status": "blocked"},
+      {"id": "live_performance", "label": "Live performance", "status": "blocked"},
+      {"id": "event_schedule", "label": "Event schedule", "status": "degraded"}
+    ],
+    "edges": [
+      {"id": "e1", "source": "outdoor_venue", "target": "stage_setup", "type": "availability", "required": true},
+      {"id": "e2", "source": "outdoor_venue", "target": "audience_seating", "type": "availability", "required": true},
+      {"id": "e3", "source": "stage_setup", "target": "live_performance", "type": "availability", "required": true},
+      {"id": "e4", "source": "live_performance", "target": "event_schedule", "type": "availability", "required": true}
+    ]
+  },
+  "resources": [
+    {
+      "id": "indoor_backup_a",
+      "type": "venue",
+      "capacity": 3000,
+      "activation_cost_inr": 60000,
+      "activation_time_minutes": 90,
+      "available": true,
+      "backup_for": "outdoor_venue",
+      "suitable_for": ["stage_setup", "audience_seating"]
+    },
+    {
+      "id": "indoor_backup_b",
+      "type": "venue",
+      "capacity": 5000,
+      "activation_cost_inr": 80000,
+      "activation_time_minutes": 100,
+      "available": true,
+      "backup_for": "outdoor_venue",
+      "suitable_for": ["stage_setup", "audience_seating"]
+    }
+  ],
+  "supported_actions": ["CHANGE_VENUE"],
+  "metrics_before": {
+    "impact_score": 89,
+    "affected_attendees": 5000,
+    "disrupted_arrangements": 4,
+    "schedule_delay_minutes": 120
+  }
+}
+
