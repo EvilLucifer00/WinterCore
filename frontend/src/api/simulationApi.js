@@ -13,9 +13,13 @@ export const simulationApi = {
     const { data } = await apiClient.post(ENDPOINTS.SIMULATIONS, payload);
     return data;
   },
-  runBatch: async (eventId) => {
+  runBatch: async (eventId, scenarioIds) => {
     if (USE_MOCKS) return mockApi.runBatchSimulation(eventId);
-    const { data } = await apiClient.post(ENDPOINTS.SIMULATIONS_BATCH, { event_id: eventId });
+    const body = { event_id: eventId };
+    if (Array.isArray(scenarioIds) && scenarioIds.length > 0) {
+      body.scenario_ids = scenarioIds;
+    }
+    const { data } = await apiClient.post(ENDPOINTS.SIMULATIONS_BATCH, body);
     return data;
   },
   get: async (simulationId) => {
@@ -28,9 +32,14 @@ export const simulationApi = {
     const { data } = await apiClient.get(ENDPOINTS.SIMULATION_LOGS(simulationId));
     return data;
   },
-  listHistory: async () => {
+  listHistory: async (params) => {
     if (USE_MOCKS) return mockApi.listHistory();
-    const { data } = await apiClient.get(ENDPOINTS.SIMULATIONS);
+    const { data } = await apiClient.get(ENDPOINTS.SIMULATIONS, { params });
+    return data;
+  },
+  listByEvent: async (eventId, params) => {
+    if (USE_MOCKS) return mockApi.listEventHistory(eventId);
+    const { data } = await apiClient.get(ENDPOINTS.EVENT_SIMULATIONS(eventId), { params });
     return data;
   },
 };

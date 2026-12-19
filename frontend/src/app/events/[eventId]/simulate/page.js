@@ -153,7 +153,8 @@ function SimulationPageContent({ params }) {
           type: selectedScenarioId,
           target_node: targetNodeId,
           severity,
-          cause: extraParams ? JSON.stringify(extraParams) : undefined,
+          parameters:
+            extraParams && typeof extraParams === "object" ? extraParams : {},
         },
       });
       setOverrideSimulation(result);

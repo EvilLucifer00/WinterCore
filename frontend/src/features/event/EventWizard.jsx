@@ -80,17 +80,33 @@ export function EventWizard() {
         .map((a, idx) => ({
           id: `res_${idx + 1}`,
           name: a.backup.backup_name || `${a.label} Backup`,
+          type: "backup",
           primary_resource_id: a.backup.primary_resource_id || a.id,
-          available_quantity: a.backup.available_quantity,
-          backup_capacity: a.backup.backup_capacity,
-          activation_cost_inr: a.backup.activation_cost_inr,
-          activation_time_minutes: a.backup.activation_time_minutes,
-          availability_status: a.backup.availability_status,
+          available_quantity: Math.max(0, Number(a.backup.available_quantity ?? 1) || 0),
+          backup_capacity: Math.max(0, Number(a.backup.backup_capacity ?? 0) || 0),
+          activation_cost_inr: Math.max(0, Number(a.backup.activation_cost_inr ?? 0) || 0),
+          activation_time_minutes: Math.max(
+            0,
+            Number(a.backup.activation_time_minutes ?? 30) || 0
+          ),
+          available: a.backup.availability_status !== "unavailable",
+          availability_status: a.backup.availability_status || "standby",
         }));
 
+      // Explicitly match backend EventCreate schema (extra="forbid")
       const payload = {
-        ...eventDetails,
+        name: eventDetails.name,
+        occasion: eventDetails.occasion || selectedOccasion,
+        location: eventDetails.location || "Unspecified Location",
+        start_datetime: eventDetails.start_datetime || null,
+        duration_minutes: Math.max(1, Number(eventDetails.duration_minutes) || 240),
+        expected_attendees: Math.max(1, Math.round(Number(eventDetails.expected_attendees) || 100)),
+        venue_type: eventDetails.venue_type || "outdoor",
+        budget_inr: Math.max(0, Number(eventDetails.budget_inr) || 0),
+        emergency_budget_inr: Math.max(0, Number(eventDetails.emergency_budget_inr) || 0),
+        available_volunteers: Math.max(0, Math.round(Number(eventDetails.available_volunteers) || 0)),
         time_until_event_minutes: 180,
+        description: eventDetails.description || "",
         arrangements: selectedArrangements,
         resources,
         dependencies: [],
