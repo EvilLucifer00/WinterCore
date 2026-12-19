@@ -1,0 +1,17 @@
+# Core installed packages pinned to exact tested versions
+fastapi==0.168.3
+uvicorn[standard]==0.58.0
+pydantic==2.14.4
+python-dotenv==1.2.4
+
+# Optional / production stack — install & pin via `pip freeze > requirements.lock` before deploy
+pydantic-settings
+networkx
+ortools
+sqlalchemy
+asyncpg
+alembic
+redis
+httpx
+structlog
+prometheus-client

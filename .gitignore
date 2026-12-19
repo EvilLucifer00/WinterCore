@@ -39,3 +39,6 @@ pnpm-debug.log*
 tmp/
 temp/
 *.tmp
+
+# Security audit report (never commit)
+AUDIT.md

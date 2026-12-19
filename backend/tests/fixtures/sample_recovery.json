@@ -1,0 +1,11 @@
+{
+  "snapshot_id": "snap_test_001",
+  "actions": [
+    {
+      "type": "CHANGE_VENUE",
+      "target": "outdoor_venue",
+      "resource_id": "indoor_backup",
+      "allocated_attendees": 5000
+    }
+  ]
+}

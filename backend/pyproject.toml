@@ -1,0 +1,14 @@
+[project]
+name = "seasonforge-backend"
+version = "1.0.0"
+description = "SeasonForge / WinterCore Simulation & Recovery Backend"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"

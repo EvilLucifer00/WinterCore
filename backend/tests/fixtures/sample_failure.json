@@ -1,0 +1,9 @@
+{
+  "event_id": "evt_test_001",
+  "scenario": {
+    "type": "venue_unavailable",
+    "target_node": "outdoor_venue",
+    "severity": 1.0,
+    "cause": "winter_rainfall"
+  }
+}

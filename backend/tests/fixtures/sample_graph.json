@@ -1,0 +1,12 @@
+{
+  "event_id": "evt_test_001",
+  "nodes": [
+    { "id": "outdoor_venue", "label": "Outdoor Venue", "type": "venue", "status": "healthy", "priority": "critical", "attributes": { "capacity": 5000 } },
+    { "id": "stage_setup", "label": "Stage Setup", "type": "infrastructure", "status": "healthy", "priority": "critical", "attributes": {} },
+    { "id": "live_performance", "label": "Live Performance", "type": "activity", "status": "healthy", "priority": "critical", "attributes": {} }
+  ],
+  "edges": [
+    { "id": "edge_001", "source": "outdoor_venue", "target": "stage_setup", "type": "all_required", "required": true },
+    { "id": "edge_002", "source": "stage_setup", "target": "live_performance", "type": "all_required", "required": true }
+  ]
+}

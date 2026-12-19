@@ -1,0 +1,88 @@
+{
+  "id": "evt_test_001",
+  "name": "Kolkata Winter Concert",
+  "occasion": "concert",
+  "location": "Kolkata Maidan Grounds",
+  "expected_attendees": 5000,
+  "budget_inr": 1000000,
+  "emergency_budget_inr": 100000,
+  "time_until_event_minutes": 120,
+  "available_volunteers": 30,
+  "arrangements": [
+    {
+      "id": "outdoor_venue",
+      "name": "Outdoor Venue",
+      "type": "venue",
+      "priority": "critical",
+      "available": true,
+      "attributes": { "capacity": 5000, "expected_demand": 5000 }
+    },
+    {
+      "id": "stage_setup",
+      "name": "Stage Setup",
+      "type": "infrastructure",
+      "priority": "critical",
+      "available": true,
+      "attributes": {}
+    },
+    {
+      "id": "live_performance",
+      "name": "Live Performance",
+      "type": "activity",
+      "priority": "critical",
+      "available": true,
+      "attributes": { "expected_demand": 5000 }
+    },
+    {
+      "id": "food_vendor",
+      "name": "Food Vendor",
+      "type": "vendor",
+      "priority": "high",
+      "available": true,
+      "attributes": { "capacity": 5000 }
+    },
+    {
+      "id": "food_service",
+      "name": "Food Service",
+      "type": "food",
+      "priority": "high",
+      "available": true,
+      "attributes": {}
+    },
+    {
+      "id": "merchandise_booth",
+      "name": "Merchandise Booth",
+      "type": "merchandise",
+      "priority": "medium",
+      "available": true,
+      "attributes": { "stock": 1000, "expected_demand": 1500 }
+    }
+  ],
+  "resources": [
+    {
+      "id": "indoor_backup",
+      "name": "Indoor Hall Backup",
+      "type": "venue",
+      "capacity": 3000,
+      "activation_cost_inr": 60000,
+      "activation_time_minutes": 90,
+      "available": true,
+      "backup_for": "outdoor_venue"
+    },
+    {
+      "id": "aux_dome",
+      "name": "Auxiliary Dome",
+      "type": "venue",
+      "capacity": 5000,
+      "activation_cost_inr": 120000,
+      "activation_time_minutes": 150,
+      "available": true,
+      "backup_for": "outdoor_venue"
+    }
+  ],
+  "dependencies": [
+    { "source": "outdoor_venue", "target": "stage_setup", "type": "availability", "required": true },
+    { "source": "stage_setup", "target": "live_performance", "type": "availability", "required": true },
+    { "source": "food_vendor", "target": "food_service", "type": "availability", "required": true }
+  ]
+}
