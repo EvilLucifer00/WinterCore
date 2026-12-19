@@ -11,6 +11,7 @@ import historyData from "@/mocks/history.json";
 const delay = (ms = 220) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const clone = (val) => JSON.parse(JSON.stringify(val));
+let simCounter = 0;
 
 // In-memory store seeded with realistic hackathon fixtures
 const db = {
@@ -246,7 +247,7 @@ function runGraphCascade(graph, event, scenarioPayload) {
     message: `Impact assessment completed — Score ${impactScore}/100 (${severityLabel}), ${totalAffected} nodes affected`,
   });
 
-  const simId = `sim_${Date.now().toString(36)}`;
+  const simId = `sim_${Date.now().toString(36)}_${++simCounter}`;
   const attendees = event?.expected_attendees || 5000;
   const simResult = {
     simulation_id: simId,
