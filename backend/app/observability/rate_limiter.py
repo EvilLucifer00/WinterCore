@@ -8,6 +8,7 @@ from collections import defaultdict, deque
 from threading import Lock
 from typing import Optional
 
+from starlette.concurrency import run_in_threadpool
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
@@ -16,6 +17,7 @@ from app.core.config import get_settings
 
 logger = logging.getLogger("seasonforge.ratelimit")
 
+_REDIS_RETRY_DELAY_SECONDS = 30
 _COMPUTE_PATH_FRAGMENTS = ("/simulations", "/optimize", "/recovery", "/replay")
 
 
@@ -38,8 +40,16 @@ def _extract_client_ip(request: Request, trusted_proxies: set[str]) -> str:
 class _RedisCounter:
     def __init__(self, redis_url: str) -> None:
         import redis
+        from redis.backoff import NoBackoff
+        from redis.retry import Retry
 
-        self._client = redis.Redis.from_url(redis_url, decode_responses=True, socket_connect_timeout=1.0)
+        self._client = redis.Redis.from_url(
+            redis_url,
+            decode_responses=True,
+            socket_connect_timeout=1.0,
+            socket_timeout=1.0,
+            retry=Retry(NoBackoff(), 0),
+        )
 
     def check_and_increment(self, key: str, limit: int, window_seconds: int = 60) -> tuple[bool, int]:
         bucket = int(time.time()) // window_seconds
@@ -78,7 +88,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         settings = get_settings()
         self._redis: Optional[_RedisCounter] = None
         self._memory = _MemoryCounter()
-        self._warned_fallback = False
+        self._redis_retry_at = 0.0
 
         if settings.redis_url:
             try:
@@ -89,14 +99,14 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
                     "Redis unavailable (%s); falling back to in-process rate limiter.", exc
                 )
 
-    def _check(self, key: str, limit: int) -> tuple[bool, int]:
-        if self._redis is not None:
+    async def _check(self, key: str, limit: int) -> tuple[bool, int]:
+        if self._redis is not None and time.monotonic() >= self._redis_retry_at:
             try:
-                return self._redis.check_and_increment(key, limit)
+                return await run_in_threadpool(self._redis.check_and_increment, key, limit)
             except Exception as exc:
-                if not self._warned_fallback:
+                if time.monotonic() >= self._redis_retry_at:
                     logger.warning("Redis rate-limit check failed (%s); using in-process fallback.", exc)
-                    self._warned_fallback = True
+                self._redis_retry_at = time.monotonic() + _REDIS_RETRY_DELAY_SECONDS
         return self._memory.check_and_increment(key, limit)
 
     async def dispatch(self, request: Request, call_next) -> Response:
@@ -114,7 +124,7 @@ class RateLimitMiddleware(BaseHTTPMiddleware):
         )
         client_ip = _extract_client_ip(request, settings.trusted_proxy_ip_list)
         bucket_name = "compute" if is_compute else "default"
-        allowed, retry_after = self._check(f"{bucket_name}:{client_ip}", limit)
+        allowed, retry_after = await self._check(f"{bucket_name}:{client_ip}", limit)
 
         if not allowed:
             return JSONResponse(

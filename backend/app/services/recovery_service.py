@@ -24,6 +24,8 @@ def _build_candidate_plans(
     sim: dict[str, Any],
     snapshot: Any,
     graph: Any,
+    *,
+    include_demo_candidate: bool = True,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], Optional[dict[str, Any]], Optional[dict[str, Any]]]:
     """Generate, validate, and replay candidate recovery strategies using the real engine."""
     state = restore_snapshot(snapshot)
@@ -160,39 +162,40 @@ def _build_candidate_plans(
             best_plan = plan_1
             best_replay = naive_replay
 
-    # Candidate 2: High-cost auxiliary option (demonstrates budget/time guardrail validation)
-    aux_cost = round(budget * 1.2, 2) if budget > 0 else 120000.0
-    aux_time = round(time_window + 30.0, 2)
-    aux_actions = [
-        {
-            "type": "CHANGE_VENUE" if root_obj and root_obj.type == "venue" else "ACTIVATE_BACKUP",
-            "target": root_node,
-            "cost_override_inr": aux_cost,
-            "delay_minutes": aux_time,
+    if include_demo_candidate:
+        # Candidate 2: High-cost auxiliary option (demonstrates budget/time guardrail validation)
+        aux_cost = round(budget * 1.2, 2) if budget > 0 else 120000.0
+        aux_time = round(time_window + 30.0, 2)
+        aux_actions = [
+            {
+                "type": "CHANGE_VENUE" if root_obj and root_obj.type == "venue" else "ACTIVATE_BACKUP",
+                "target": root_node,
+                "cost_override_inr": aux_cost,
+                "delay_minutes": aux_time,
+            }
+        ]
+        aux_validation = validate_recovery_plan(state, aux_actions, graph=graph)
+        plan_2 = {
+            "plan_id": "plan_002",
+            "title": "Expedited external auxiliary lease",
+            "is_feasible": aux_validation["is_feasible"],
+            "status": "validated" if aux_validation["is_feasible"] else "rejected",
+            "estimated_cost_inr": aux_cost,
+            "activation_time_minutes": aux_time,
+            "impact_score_after": max(18, int(round(sim["impact_score"] * 0.47))),
+            "remaining_disruption": (
+                f"Exceeds emergency reserve by ₹{max(0, aux_cost - budget):,.0f} "
+                f"and setup takes {aux_time:.0f} min"
+            ),
+            "rejection_reason": (
+                f"Estimated activation cost (₹{aux_cost:,.0f}) exceeds emergency reserve "
+                f"(₹{budget:,.0f}) and misses deadline ({aux_time:.0f} min > {time_window:.0f} min)."
+            ),
+            "actions": aux_actions,
+            "required_resources": ["External Auxiliary Lease", "Emergency Rigging Crew"],
+            "violations": aux_validation["violations"],
         }
-    ]
-    aux_validation = validate_recovery_plan(state, aux_actions, graph=graph)
-    plan_2 = {
-        "plan_id": "plan_002",
-        "title": "Expedited external auxiliary lease",
-        "is_feasible": aux_validation["is_feasible"],
-        "status": "validated" if aux_validation["is_feasible"] else "rejected",
-        "estimated_cost_inr": aux_cost,
-        "activation_time_minutes": aux_time,
-        "impact_score_after": max(18, int(round(sim["impact_score"] * 0.47))),
-        "remaining_disruption": (
-            f"Exceeds emergency reserve by ₹{max(0, aux_cost - budget):,.0f} "
-            f"and setup takes {aux_time:.0f} min"
-        ),
-        "rejection_reason": (
-            f"Estimated activation cost (₹{aux_cost:,.0f}) exceeds emergency reserve "
-            f"(₹{budget:,.0f}) and misses deadline ({aux_time:.0f} min > {time_window:.0f} min)."
-        ),
-        "actions": aux_actions,
-        "required_resources": ["External Auxiliary Lease", "Emergency Rigging Crew"],
-        "violations": aux_validation["violations"],
-    }
-    candidates.append(plan_2)
+        candidates.append(plan_2)
 
     # Candidate 3: Optimized plan via OR-Tools / exact resource allocator (+ staggered session split if needed)
     opt_solution = optimize_resource_allocation(
@@ -275,7 +278,7 @@ def _build_candidate_plans(
             "status": "validated" if opt_validation["is_feasible"] else "rejected",
             "estimated_cost_inr": opt_validation["estimated_cost_inr"],
             "activation_time_minutes": opt_validation["activation_time_minutes"],
-            "impact_score_after": opt_replay["impact_score"],
+            "impact_score_after": opt_replay["impact_score"] if opt_validation["is_feasible"] else None,
             "remaining_disruption": (
                 f"{opt_validation['activation_time_minutes']:.0f} min transition turnaround; "
                 f"{opt_replay['disrupted_arrangements']} node(s) still operating degraded"
@@ -316,8 +319,10 @@ def _build_candidate_plans(
                 "status": "completed" if opt_validation["is_feasible"] else "failed",
                 "duration_ms": 26,
                 "summary": (
-                    f"Impact reduced from {sim['impact_score']} to {opt_replay['impact_score']} "
-                    f"(feasible={opt_validation['is_feasible']}, activation {opt_validation['activation_time_minutes']:.0f} min)."
+                    f"Impact changed from {sim['impact_score']} to {opt_replay['impact_score']} "
+                    f"after {opt_validation['activation_time_minutes']:.0f} min of activation."
+                    if opt_validation["is_feasible"]
+                    else "Rejected by constraint validation. No recovery outcome was applied."
                 ),
             }
         )
@@ -402,16 +407,32 @@ class RecoveryService:
             "event_id": snapshot.event_id, "simulation_id": simulation_id,
             "snapshot_id": snapshot.snapshot_id,
         })
+        agent_payload = None
         if external is not None:
             try:
-                payload = frontend_payload(sim, snapshot, external)
+                agent_payload = frontend_payload(sim, snapshot, external)
             except (KeyError, TypeError, ValueError) as exc:
                 raise HTTPException(502, "Invalid external recovery response") from exc
-            return self.recovery_repo.save_recovery_plan(simulation_id, payload)
+            if (
+                agent_payload["recommended_plan_id"]
+                or agent_payload["termination_reason"] != "search_exhausted"
+            ):
+                return self.recovery_repo.save_recovery_plan(simulation_id, agent_payload)
 
         candidates, activity, best_plan, best_replay = _build_candidate_plans(
-            sim, snapshot, graph
+            sim, snapshot, graph, include_demo_candidate=agent_payload is None
         )
+
+        if agent_payload is not None:
+            agent_activity = agent_payload["agent_activity"]
+            activity = agent_activity + [
+                {**step, "step": len(agent_activity) + index}
+                for index, step in enumerate(activity, start=1)
+            ]
+            candidates = agent_payload["candidates"] + candidates
+            if best_replay is None or best_replay["impact_score"] >= sim["impact_score"]:
+                agent_payload.update(agent_activity=activity, candidates=candidates)
+                return self.recovery_repo.save_recovery_plan(simulation_id, agent_payload)
 
         before_metrics = {
             "impact_score": sim["impact_score"],
@@ -450,6 +471,12 @@ class RecoveryService:
                 best_replay["activated_backup_nodes"] if best_replay else []
             ),
         }
+        if agent_payload is not None:
+            recovery_status = (
+                "completed" if best_replay["impact_score"] == 0 and not best_replay["disrupted_arrangements"]
+                else "partially_recovered"
+            )
+            payload.update(recovery_status=recovery_status, termination_reason="backend_fallback")
         return self.recovery_repo.save_recovery_plan(simulation_id, payload)
 
     def validate_plan(
@@ -491,9 +518,13 @@ class RecoveryService:
         plan_id: Optional[str] = None,
         snapshot_id: Optional[str] = None,
     ) -> dict[str, Any]:
-        # If no custom actions are passed, replay the cached/generated recovery plan (frontend contract)
         if not actions and not plan_id:
-            return await self.generate_recovery(simulation_id)
+            recovery = await self.generate_recovery(simulation_id)
+            plan_id = recovery.get("recommended_plan_id")
+            if not plan_id:
+                raise HTTPException(
+                    409, "No validated recovery plan is available to replay for this simulation."
+                )
 
         sim, snapshot, graph = self._get_sim_and_snapshot(simulation_id, snapshot_id=snapshot_id)
         existing = self.recovery_repo.get_recovery_plan(simulation_id)
