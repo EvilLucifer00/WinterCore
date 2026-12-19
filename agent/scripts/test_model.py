@@ -1,5 +1,6 @@
-"""Opt-in Bedrock probe. Run with python -m scripts.test_model from agent/."""
+"""Probe one live model. Run with python -m scripts.test_model from agent/."""
 
+import argparse
 import asyncio
 import re
 
@@ -16,10 +17,15 @@ class Probe(BaseModel):
 
 
 async def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--provider", choices=("bedrock", "groq"))
+    args = parser.parse_args()
+    overrides = {"model_provider": args.provider} if args.provider else {}
     try:
-        settings = Settings(use_mock_model=False)
-    except ValueError:
-        raise SystemExit("Set AWS_REGION and BEDROCK_MODEL_ID to run the Bedrock probe")
+        settings = Settings(use_mock_model=False, fallback_model_provider=None, **overrides)
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from None
+    provider = settings.model_provider
 
     calls = []
 
@@ -56,9 +62,9 @@ async def main():
             if next_cause is None:
                 break
             cause = next_cause
-        raise SystemExit(f"Bedrock probe failed ({type(cause).__name__})") from None
+        raise SystemExit(f"{provider} probe failed ({type(cause).__name__})") from None
 
-    print("Bedrock tool and structured output verified")
+    print(f"{provider} tool and structured output verified")
 
 
 if __name__ == "__main__":

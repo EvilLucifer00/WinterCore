@@ -86,7 +86,9 @@ def build_response(run: Run) -> RecoveryResponse:
     if status == "attempt_limit_reached":
         unresolved = "The bounded search ended without a verified improvement."
     elif status == "no_feasible_plan" and run.reason == "search_exhausted":
-        unresolved = f"No viable plan was found in the bounded search. {unresolved or ''}".strip()
+        unresolved = (
+            f"The planner ended the bounded search without a verified plan. {unresolved or ''}"
+        ).strip()
 
     return RecoveryResponse(
         execution_id=run.execution_id,

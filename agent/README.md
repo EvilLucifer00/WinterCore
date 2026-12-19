@@ -43,36 +43,47 @@ backup win using the same verified replay evidence.
 
 ## Real integration
 
+Bedrock is the default live model provider. If Bedrock has no usable quota, set
+`MODEL_PROVIDER=groq`, `GROQ_MODEL_ID=openai/gpt-oss-20b`, and `GROQ_API_KEY`
+in the ignored `.env`. Keep `USE_MOCK_MODEL=false` for live inference and use
+`USE_MOCK_BACKEND=true` to test with fixture data.
+
+To try Bedrock first and switch to Groq on a model failure, set
+`MODEL_PROVIDER=bedrock` and `FALLBACK_MODEL_PROVIDER=groq`, and configure both
+providers. The planner logs `model_failover`, starts a fresh model conversation,
+and uses the backup for the rest of that recovery. The providers share the
+same workflow limits. Switching providers sends the recovery context to the new
+provider. Enable Groq only if the data and submission requirements allow it.
+
+Run `python -m scripts.test_model --provider groq` to test Groq directly, then
+`python -m scripts.run_demo` to test the configured provider order and recovery.
+
 Copy `.env.example` to `.env`. Set `AWS_REGION` and `BEDROCK_MODEL_ID` to a region and
 tool-capable model available to the account. Use the AWS SDK credential chain. Run
 `python -m scripts.test_model` to verify live tool calling and structured output.
 Set `USE_MOCK_MODEL=false` to use Bedrock for recovery. The mock backend can remain enabled
 when testing inference in isolation.
 
-For the end-to-end integration set `USE_MOCK_BACKEND=false`, point `BACKEND_BASE_URL` at
-the backend API prefix, and provide IDs from a real failed simulation. Use
-`python -m scripts.run_demo --request path/to/recovery_request.json` to run the same API entry
-point with custom IDs. Both mock flags must be false when `APP_ENV=production`.
+For an end-to-end local run, configure the agent with `USE_MOCK_BACKEND=false` and
+`BACKEND_BASE_URL=http://127.0.0.1:8000/api/v1`. Configure the backend with
+`AGENT_ENABLED=true`, `AGENT_BASE_URL=http://127.0.0.1:8001` and a timeout at least
+as long as the agent's `AGENT_TIMEOUT_SECONDS`. Start each service from its own directory.
+Both mock flags must be false when `APP_ENV=production`.
 
-The HTTP adapter implements the proposed snapshot, validation and replay contracts in
-sections 6 and 7 of the plan. It expects a structured `simulation_not_found` error code for
-a confirmed missing simulation and accepts it at the root, in `error`, or in `detail`.
-An otherwise unclassified snapshot 404 is reported as upstream unavailable. Replay uses the
-exact actions validated for that snapshot and checks its baseline, cost and activation time.
+Create a venue failure simulation with a configured backup resource of `type: venue`,
+linked to the failed venue and sized for the full audience. Call the backend's
+`POST /api/v1/simulations/{id}/recovery`, the same route the frontend uses. To call the
+agent directly, use `python -m scripts.run_demo --request path/to/recovery_request.json`
+with the real event, simulation and snapshot IDs.
 
-The HTTP contract tests exercise the backend adapter through a fixture transport. The
-frontend calls the main backend's `/simulations/{id}/recovery` route and currently consumes
-`recommended_plan_id`, `agent_activity`, and `candidates`. The agent returns
-`recommended_plan`, `execution_history`, and `candidate_results`. The main backend integration
-must translate those fields for the current UI, or the frontend and backend can agree on a
-shared response contract. This checkout has no backend service implementation to verify against.
-The optional optimizer adapter sends `snapshot_id` and `objective` to
-`POST /simulations/{id}/optimize`. Its proposed response includes `snapshot_id`,
-`status` (`suggestions`, `infeasible`, or `unavailable`), and `candidates` in the
-same format used by the planner. Enable it for live traffic once the backend
-implements that contract. Missing optimizer support still allows ordinary planning.
+The backend implements the snapshot route from sections 6 and 7 of the plan. The agent
+uses `X-Recovery-Contract: agent-v1` on validation, replay and optimization to request
+snapshot-bound evidence while the frontend keeps its existing response format. Replay
+revalidates the action and runs on a clone of the captured state and graph. The optimizer
+offers single-venue suggestions through the same contract. Simulations created before
+graph capture was added must be rerun for agent recovery.
 
-When Bedrock is available and a verified recovery has time and model calls
+When a verified recovery has time and model calls
 remaining, the agent can return a short `recommendation_explanation` based on
 the selected replay. Replay fields and the preventive checklist provide the
 authoritative details. Action support remains limited to `CHANGE_VENUE` until the

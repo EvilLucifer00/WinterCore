@@ -5,6 +5,9 @@ from __future__ import annotations
 import logging
 from typing import Any, Optional
 
+import httpx
+from fastapi import HTTPException
+
 from app.core.config import get_settings
 
 logger = logging.getLogger(__name__)
@@ -25,21 +28,19 @@ class AgentClient:
         self.enabled = settings.agent_enabled if enabled is None else enabled
 
     async def request_recovery_plan(self, simulation_payload: dict[str, Any]) -> Optional[dict[str, Any]]:
-        """POST simulation context to the AI agent; returns None if disabled or unavailable."""
+        """POST snapshot identifiers to the AI agent when delegation is enabled."""
         if not self.enabled:
             return None
-        try:
-            import httpx
-        except ImportError:
-            logger.warning("httpx not installed; falling back to built-in recovery planner.")
-            return None
-
-        url = f"{self.base_url}/recover"
+        prefix = self.base_url.removesuffix("/api/v1")
+        url = f"{prefix}/api/v1/recovery"
         try:
             async with httpx.AsyncClient(timeout=self.timeout_seconds) as client:
                 response = await client.post(url, json=simulation_payload)
                 response.raise_for_status()
-                return response.json()
-        except Exception as exc:
-            logger.warning("External AI agent call to %s failed: %s", url, exc)
-            return None
+                result = response.json()
+                if not isinstance(result, dict):
+                    raise ValueError("Expected an agent response object")
+                return result
+        except (httpx.HTTPError, ValueError) as exc:
+            logger.warning("External AI agent request failed: %s", type(exc).__name__)
+            raise HTTPException(502, "External recovery agent unavailable") from exc

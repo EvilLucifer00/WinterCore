@@ -11,7 +11,7 @@ REQUEST = json.loads((FIXTURES / "recovery_request.json").read_text(encoding="ut
 
 
 def test_concert_recovery_api():
-    with TestClient(create_app(Settings())) as client:
+    with TestClient(create_app(Settings(_env_file=None))) as client:
         response = client.post("/api/v1/recovery", json=REQUEST, headers={"X-Request-ID": "qa-run"})
     assert response.status_code == 200
     assert response.headers["X-Request-ID"] == "qa-run"
@@ -29,7 +29,7 @@ def test_concert_recovery_api():
 
 
 def test_api_domain_and_transport_errors():
-    with TestClient(create_app(Settings())) as client:
+    with TestClient(create_app(Settings(_env_file=None))) as client:
         for changes, status, code in [
             ({"snapshot_id": "stale"}, 409, "snapshot_mismatch"),
             ({"simulation_id": "unknown"}, 404, "simulation_not_found"),

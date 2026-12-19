@@ -6,7 +6,7 @@ from app.main import create_app
 
 
 def test_mock_health():
-    with TestClient(create_app(Settings())) as client:
+    with TestClient(create_app(Settings(_env_file=None))) as client:
         assert client.get("/api/v1/health").json() == {
             "service": "seasonforge-agent",
             "status": "ok",
@@ -25,4 +25,4 @@ def test_mock_health():
 )
 def test_configuration_rejected(overrides):
     with pytest.raises(ValueError):
-        Settings(**overrides)
+        Settings(_env_file=None, **overrides)

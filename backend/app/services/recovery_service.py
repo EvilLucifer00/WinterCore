@@ -5,12 +5,15 @@ from __future__ import annotations
 import time
 from typing import Any, Optional
 
+from fastapi import HTTPException
+
 from app.core.exceptions import SimulationNotFoundError, SnapshotNotFoundError
 from app.engine.constraints.validator import validate_recovery_plan
 from app.engine.optimization.solver import optimize_resource_allocation
 from app.engine.simulation.simulator import compare_simulations, simulate_recovery
 from app.engine.simulation.snapshot import restore_snapshot
 from app.integrations.agent_client import AgentClient
+from app.integrations.recovery_contract import frontend_payload
 from app.repositories.event_repository import EventRepository
 from app.repositories.recovery_repository import RecoveryRepository
 from app.repositories.simulation_repository import SimulationRepository
@@ -367,20 +370,24 @@ class RecoveryService:
         self.recovery_repo = recovery_repo
         self.agent_client = agent_client or AgentClient()
 
-    def _get_sim_and_snapshot(self, simulation_id: str, snapshot_id: Optional[str] = None):
+    def get_frozen_snapshot(self, simulation_id: str, snapshot_id: Optional[str] = None):
         sim = self.simulation_repo.get_simulation(simulation_id)
         if sim is None:
             raise SimulationNotFoundError(f"Simulation '{simulation_id}' not found.")
-        snap = (
-            self.simulation_repo.get_snapshot(snapshot_id)
-            if snapshot_id
-            else self.simulation_repo.get_snapshot_by_simulation(simulation_id)
-        )
+        if snapshot_id is not None and snapshot_id != sim.get("snapshot_id"):
+            raise HTTPException(409, "Snapshot does not belong to this simulation")
+        snap = self.simulation_repo.get_snapshot(sim.get("snapshot_id"))
         if snap is None:
             raise SnapshotNotFoundError(
                 f"Snapshot for simulation '{simulation_id}' not found."
             )
-        graph = self.graph_service.get_networkx_graph(sim["event_id"])
+        return sim, snap
+
+    def _get_sim_and_snapshot(self, simulation_id: str, snapshot_id: Optional[str] = None):
+        sim, snap = self.get_frozen_snapshot(simulation_id, snapshot_id)
+        graph = snap.metadata.get("graph")
+        if graph is None:
+            graph = self.graph_service.get_networkx_graph(sim["event_id"])
         return sim, snap, graph
 
     async def generate_recovery(self, simulation_id: str) -> dict[str, Any]:
@@ -391,9 +398,16 @@ class RecoveryService:
         sim, snapshot, graph = self._get_sim_and_snapshot(simulation_id)
 
         # Optional delegation to Member 1's external AI agent when enabled
-        external = await self.agent_client.request_recovery_plan(sim)
-        if external and isinstance(external, dict) and external.get("candidates"):
-            return self.recovery_repo.save_recovery_plan(simulation_id, external)
+        external = await self.agent_client.request_recovery_plan({
+            "event_id": snapshot.event_id, "simulation_id": simulation_id,
+            "snapshot_id": snapshot.snapshot_id,
+        })
+        if external is not None:
+            try:
+                payload = frontend_payload(sim, snapshot, external)
+            except (KeyError, TypeError, ValueError) as exc:
+                raise HTTPException(502, "Invalid external recovery response") from exc
+            return self.recovery_repo.save_recovery_plan(simulation_id, payload)
 
         candidates, activity, best_plan, best_replay = _build_candidate_plans(
             sim, snapshot, graph
@@ -488,10 +502,14 @@ class RecoveryService:
             cand = next((c for c in existing.get("candidates", []) if c["plan_id"] == plan_id), None)
             if cand:
                 chosen_actions = cand.get("actions", [])
+        if plan_id and not chosen_actions:
+            raise HTTPException(404, "Recovery plan has no replayable actions")
         chosen_actions = chosen_actions or []
 
         working_state = restore_snapshot(snapshot)
         validation = validate_recovery_plan(working_state, chosen_actions, graph=graph)
+        if plan_id and not validation["is_feasible"]:
+            raise HTTPException(422, "Recovery plan is infeasible on this snapshot")
         replay = simulate_recovery(graph, snapshot, {"actions": chosen_actions})
 
         before_metrics = {

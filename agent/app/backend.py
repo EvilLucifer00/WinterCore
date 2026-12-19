@@ -49,7 +49,11 @@ class HTTPBackend:
         self, client: httpx.AsyncClient, execution_id: str, request_id: str, timeout: float
     ):
         self.client = client
-        self.headers = {"X-Request-ID": request_id, "X-Execution-ID": execution_id}
+        self.headers = {
+            "X-Request-ID": request_id,
+            "X-Execution-ID": execution_id,
+            "X-Recovery-Contract": "agent-v1",
+        }
         self.timeout = timeout
 
     async def _request(self, method, simulation_id, operation, schema, plan=None):
@@ -78,8 +82,8 @@ class HTTPBackend:
                         except (ValueError, UnicodeError):
                             raise BackendUnavailable from None
                         if isinstance(error, dict) and any(
-                            isinstance(detail, dict)
-                            and detail.get("code") == "simulation_not_found"
+                            (isinstance(detail, dict) and detail.get("code") == "simulation_not_found")
+                            or detail == "SIMULATION_NOT_FOUND"
                             for detail in (error, error.get("error"), error.get("detail"))
                         ):
                             raise SimulationNotFound

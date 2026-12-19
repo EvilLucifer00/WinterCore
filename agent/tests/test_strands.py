@@ -5,6 +5,7 @@ from strands.models.model import Model
 from test_workflow import make_run
 
 from app.backend import MockBackend
+from app.errors import ModelUnavailable
 from app.planners import StrandsPlanner
 from app.workflow import run_recovery
 
@@ -25,7 +26,24 @@ class ToolModel(Model):
 
     async def stream(self, messages, tool_specs=None, system_prompt=None, **kwargs):
         self.rounds += 1
+        if self.rounds == 1:
+            prompt = json.loads(messages[-1]["content"][0]["text"])
+            assert prompt["apparent_single_venue_options"][0]["action"] == {
+                "type": "CHANGE_VENUE",
+                "target": "outdoor_venue",
+                "resource_id": "indoor_backup_b",
+                "allocated_attendees": 5000,
+            }
         name, data = next(self.calls)
+        if isinstance(data, str):
+            evidence = json.loads(messages[-1]["content"][0]["text"])
+            assert evidence["impact_after"] == 30
+            assert evidence["actions"][0]["resource_id"] == "indoor_backup_b"
+            yield {"messageStart": {"role": "assistant"}}
+            yield {"contentBlockDelta": {"delta": {"text": data}, "contentBlockIndex": 0}}
+            yield {"contentBlockStop": {"contentBlockIndex": 0}}
+            yield {"messageStop": {"stopReason": "end_turn"}}
+            return
         tool_names = {spec["name"] for spec in tool_specs}
         if name is None:
             (name,) = tool_names - {
@@ -41,7 +59,7 @@ class ToolModel(Model):
                 evidence = json.loads(messages[-1]["content"][0]["text"])
                 assert evidence["impact_after"] == 30
                 assert evidence["actions"][0]["resource_id"] == "indoor_backup_b"
-            else:
+            elif "get_available_resources" in tool_names:
                 assert any(
                     "indoor_backup_b" in str(content.get("toolResult", ""))
                     for message in messages
@@ -86,6 +104,34 @@ PROPOSAL = {
         ],
     },
 }
+
+
+@pytest.mark.asyncio
+async def test_provider_failure_switches_for_rest_of_recovery(monkeypatch):
+    explanation = "Confirm backup B before the event. The simulated impact fell to 30."
+    backup = ToolModel([
+        (None, {"resource_id": "indoor_backup_b"}),
+        (None, explanation),
+    ])
+    started = []
+
+    def model_factory(settings, provider):
+        started.append(provider)
+        if provider == "bedrock":
+            raise ModelUnavailable
+        return backup
+
+    monkeypatch.setattr("app.planners.create_model", model_factory)
+    planner = StrandsPlanner()
+    run = await run_recovery(
+        make_run(fallback_model_provider="groq"), MockBackend(), planner, explain=planner.explain
+    )
+    assert started == ["bedrock", "groq", "groq"]
+    assert run.error is None
+    assert run.reason == "search_exhausted"
+    assert len(run.attempts) == 1
+    assert run.best.replay.impact_after == 30
+    assert run.recommendation_explanation == explanation
 
 
 @pytest.mark.asyncio

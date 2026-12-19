@@ -1,6 +1,6 @@
 """Recovery action, plan, validation, optimization, and comparison schemas."""
 
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 
 from pydantic import Field
 
@@ -40,6 +40,7 @@ class RecoveryReplayRequest(APIRequestModel):
 
 class OptimizeRequest(APIRequestModel):
     snapshot_id: Optional[str] = Field(default=None, max_length=64)
+    objective: Optional[Literal["minimize_disruption", "minimize_cost"]] = None
     budget_inr: Optional[float] = Field(default=None, ge=0)
     required_capacity: Optional[float] = Field(default=None, ge=0)
     max_activation_time_minutes: Optional[float] = Field(default=None, ge=0)
@@ -75,9 +76,9 @@ class CandidateRecoveryPlan(APIBaseModel):
     title: str
     is_feasible: bool
     status: str
-    estimated_cost_inr: float
-    activation_time_minutes: float
-    impact_score_after: float
+    estimated_cost_inr: Optional[float]
+    activation_time_minutes: Optional[float]
+    impact_score_after: Optional[float]
     remaining_disruption: str
     rejection_reason: Optional[str] = None
     actions: list[RecoveryAction] = Field(default_factory=list)
@@ -102,6 +103,9 @@ class RecoveryResponse(APIBaseModel):
     simulation_id: str
     event_id: str
     job_status: str = "completed"
+    recovery_status: Optional[str] = None
+    termination_reason: Optional[str] = None
+    unresolved_reason: Optional[str] = None
     recommended_plan_id: Optional[str] = None
     agent_activity: list[AgentActivityStep] = Field(default_factory=list)
     candidates: list[CandidateRecoveryPlan] = Field(default_factory=list)

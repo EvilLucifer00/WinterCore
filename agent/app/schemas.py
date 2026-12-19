@@ -4,6 +4,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_vali
 
 ID = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 Count = Annotated[int, Field(ge=0, strict=True)]
+Measurement = Count | Annotated[float, Field(ge=0, strict=True, allow_inf_nan=False)]
 PositiveCount = Annotated[int, Field(gt=0, strict=True)]
 Objective = Literal["minimize_disruption", "minimize_cost"]
 Mode = Literal["real", "mock"]
@@ -24,8 +25,8 @@ class Event(Contract):
     name: str
     occasion: str
     expected_attendees: Count
-    emergency_budget_inr: Count
-    time_until_event_minutes: Count
+    emergency_budget_inr: Measurement
+    time_until_event_minutes: Measurement
 
 
 class Failure(Contract):
@@ -60,8 +61,8 @@ class Resource(Contract):
     id: ID
     type: ID
     capacity: Count
-    activation_cost_inr: Count
-    activation_time_minutes: Count
+    activation_cost_inr: Measurement
+    activation_time_minutes: Measurement
     available: Annotated[bool, Field(strict=True)]
     backup_for: ID
     suitable_for: tuple[ID, ...]
@@ -162,17 +163,17 @@ class Violation(Contract):
     type: ID
     target: ID | None = None
     resource_id: ID | None = None
-    required: Count | None = None
-    available: Count | None = None
-    shortage: Count | None = None
+    required: Measurement | None = None
+    available: Measurement | None = None
+    shortage: Measurement | None = None
     message: str | None = None
 
 
 class ValidationResult(Contract):
     snapshot_id: ID
     is_feasible: Annotated[bool, Field(strict=True)]
-    estimated_cost_inr: Count | None = None
-    activation_time_minutes: Count | None = None
+    estimated_cost_inr: Measurement | None = None
+    activation_time_minutes: Measurement | None = None
     violations: tuple[Violation, ...]
 
     @model_validator(mode="after")
@@ -194,8 +195,8 @@ class ReplayResult(Contract):
     status: Literal["completed"]
     impact_before: Count
     impact_after: Count
-    cost_inr: Count
-    activation_time_minutes: Count
+    cost_inr: Measurement
+    activation_time_minutes: Measurement
     metrics_after: Metrics
     remaining_failures: tuple[ID, ...]
     node_statuses: dict[ID, ID]
@@ -220,14 +221,14 @@ class AttemptRecord(Contract):
     validation: ValidationResult | None = None
     replay: ReplayResult | None = None
     impact_after: Count | None = None
-    cost_inr: Count | None = None
+    cost_inr: Measurement | None = None
 
 
 class RecommendedPlan(CandidatePlan):
     candidate_id: ID
     is_feasible: Literal[True] = True
-    estimated_cost_inr: Count
-    activation_time_minutes: Count
+    estimated_cost_inr: Measurement
+    activation_time_minutes: Measurement
     replay_id: ID
 
 

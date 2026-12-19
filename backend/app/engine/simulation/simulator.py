@@ -90,7 +90,11 @@ def run_simulation(
         state=state,
         simulation_id=sim_id,
         snapshot_id=snapshot_id,
-        metadata={"scenario": state.scenario},
+        metadata={
+            "scenario": state.scenario,
+            "graph": dep_graph,
+            "occasion": event.get("occasion", "") if isinstance(event, dict) else getattr(event, "occasion", ""),
+        },
     )
 
     available_resources = [
