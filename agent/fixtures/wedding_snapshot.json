@@ -1,0 +1,133 @@
+{
+  "event_id": "evt_wedding_001",
+  "simulation_id": "sim_002",
+  "snapshot_id": "snap_002",
+  "event": {
+    "name": "Winter wedding",
+    "occasion": "wedding",
+    "expected_attendees": 300,
+    "emergency_budget_inr": 100000,
+    "time_until_event_minutes": 120
+  },
+  "failure": {
+    "type": "venue_unavailable",
+    "cause": "winter_rainfall",
+    "root_cause": "outdoor_venue",
+    "directly_affected": [
+      "ceremony_setup",
+      "audience_seating"
+    ],
+    "indirectly_affected": [
+      "wedding_ceremony",
+      "event_schedule"
+    ],
+    "failure_paths": [
+      [
+        "outdoor_venue",
+        "ceremony_setup",
+        "wedding_ceremony",
+        "event_schedule"
+      ],
+      [
+        "outdoor_venue",
+        "audience_seating"
+      ]
+    ]
+  },
+  "graph": {
+    "nodes": [
+      {
+        "id": "outdoor_venue",
+        "label": "Outdoor venue",
+        "status": "failed"
+      },
+      {
+        "id": "ceremony_setup",
+        "label": "Ceremony setup",
+        "status": "blocked"
+      },
+      {
+        "id": "audience_seating",
+        "label": "Audience seating",
+        "status": "blocked"
+      },
+      {
+        "id": "wedding_ceremony",
+        "label": "Wedding ceremony",
+        "status": "blocked"
+      },
+      {
+        "id": "event_schedule",
+        "label": "Event schedule",
+        "status": "degraded"
+      }
+    ],
+    "edges": [
+      {
+        "id": "e1",
+        "source": "outdoor_venue",
+        "target": "ceremony_setup",
+        "type": "availability",
+        "required": true
+      },
+      {
+        "id": "e2",
+        "source": "outdoor_venue",
+        "target": "audience_seating",
+        "type": "availability",
+        "required": true
+      },
+      {
+        "id": "e3",
+        "source": "ceremony_setup",
+        "target": "wedding_ceremony",
+        "type": "availability",
+        "required": true
+      },
+      {
+        "id": "e4",
+        "source": "wedding_ceremony",
+        "target": "event_schedule",
+        "type": "availability",
+        "required": true
+      }
+    ]
+  },
+  "resources": [
+    {
+      "id": "indoor_backup_a",
+      "type": "venue",
+      "capacity": 350,
+      "activation_cost_inr": 60000,
+      "activation_time_minutes": 90,
+      "available": true,
+      "backup_for": "outdoor_venue",
+      "suitable_for": [
+        "ceremony_setup",
+        "audience_seating"
+      ]
+    },
+    {
+      "id": "indoor_backup_b",
+      "type": "venue",
+      "capacity": 500,
+      "activation_cost_inr": 80000,
+      "activation_time_minutes": 100,
+      "available": true,
+      "backup_for": "outdoor_venue",
+      "suitable_for": [
+        "ceremony_setup",
+        "audience_seating"
+      ]
+    }
+  ],
+  "supported_actions": [
+    "CHANGE_VENUE"
+  ],
+  "metrics_before": {
+    "impact_score": 89,
+    "affected_attendees": 300,
+    "disrupted_arrangements": 4,
+    "schedule_delay_minutes": 120
+  }
+}
