@@ -18,8 +18,11 @@ import { BeforeAfterComparison } from "@/features/recovery/BeforeAfterComparison
 import { useGraph } from "@/hooks/useGraph";
 import { useSimulation } from "@/hooks/useSimulation";
 import { useRecovery } from "@/hooks/useRecovery";
+import { recoveryApi } from "@/api/recoveryApi";
+import { USE_MOCKS } from "@/api/client";
 import { useSimulationStore } from "@/store/simulationStore";
 import { ROUTES } from "@/constants/routes";
+import { extractErrorMessage } from "@/utils/errorHandler";
 
 export default function RecoveryPage({ params }) {
   return (
@@ -61,9 +64,19 @@ function RecoveryContent({ params }) {
     }
   }, [recoveryQuery.data, setSelectedCandidateId]);
 
-  const handleReplayRecovery = () => {
+  const handleReplayRecovery = async () => {
     setReplayState("failure");
     toast.info("Loaded pre-recovery failure snapshot...");
+    if (!USE_MOCKS) {
+      try {
+        await recoveryApi.replay(simulationId, {
+          plan_id: selectedCandidateId || undefined,
+        });
+      } catch (err) {
+        toast.error(extractErrorMessage(err, "Recovery replay failed"));
+        return;
+      }
+    }
     setTimeout(() => {
       setReplayState("recovered");
       toast.success("Applied validated AI recovery plan");

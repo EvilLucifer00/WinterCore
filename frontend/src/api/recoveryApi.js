@@ -8,9 +8,28 @@ export const recoveryApi = {
     const { data } = await recoveryClient.post(ENDPOINTS.SIMULATION_RECOVERY(simulationId));
     return data;
   },
-  replay: async (simulationId) => {
+  validatePlan: async (simulationId, payload) => {
+    if (USE_MOCKS) return mockApi.validatePlan(simulationId, payload);
+    const { data } = await recoveryClient.post(
+      ENDPOINTS.SIMULATION_VALIDATE_PLAN(simulationId),
+      payload
+    );
+    return data;
+  },
+  optimize: async (simulationId, payload) => {
+    if (USE_MOCKS) return mockApi.optimizeRecovery(simulationId, payload);
+    const { data } = await recoveryClient.post(
+      ENDPOINTS.SIMULATION_OPTIMIZE(simulationId),
+      payload || {}
+    );
+    return data;
+  },
+  replay: async (simulationId, payload) => {
     if (USE_MOCKS) return mockApi.replayRecovery(simulationId);
-    const { data } = await recoveryClient.post(ENDPOINTS.SIMULATION_REPLAY(simulationId));
+    const { data } = await recoveryClient.post(
+      ENDPOINTS.SIMULATION_REPLAY(simulationId),
+      payload || {}
+    );
     return data;
   },
   getComparison: async (simulationId) => {

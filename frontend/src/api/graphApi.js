@@ -20,7 +20,10 @@ export const graphApi = {
   },
   validate: async (eventId, graphPayload) => {
     if (USE_MOCKS) return mockApi.validateGraph(eventId, graphPayload);
-    const { data } = await apiClient.post(ENDPOINTS.EVENT_GRAPH_VALIDATE(eventId), graphPayload);
+    const { data } = await apiClient.post(
+      ENDPOINTS.EVENT_GRAPH_VALIDATE(eventId),
+      graphPayload ?? undefined
+    );
     return data;
   },
 };

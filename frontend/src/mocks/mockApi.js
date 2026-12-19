@@ -299,6 +299,10 @@ export const mockApi = {
     await delay(150);
     return clone(db.templates.find((t) => t.id === occasion) || db.templates[0]);
   },
+  getTemplateScenarios: async () => {
+    await delay(140);
+    return clone(scenariosData);
+  },
 
   // Events
   listEvents: async () => {
@@ -329,6 +333,12 @@ export const mockApi = {
     const updated = { ...existing, ...payload };
     db.events.set(eventId, updated);
     return clone(updated);
+  },
+  deleteEvent: async (eventId) => {
+    await delay(150);
+    db.events.delete(eventId);
+    db.graphs.delete(eventId);
+    return { deleted: true, id: eventId };
   },
 
   // Graph
@@ -444,6 +454,10 @@ export const mockApi = {
       }));
     return [...extras, ...clone(db.history)];
   },
+  listEventHistory: async (eventId) => {
+    const all = await mockApi.listHistory();
+    return all.filter((item) => item.event_id === eventId);
+  },
 
   // AI Recovery
   generateRecovery: async (simulationId) => {
@@ -480,6 +494,34 @@ export const mockApi = {
     await delay(220);
     const rec = db.recoveries.get(simulationId) || (await mockApi.generateRecovery(simulationId));
     return clone(rec);
+  },
+  validatePlan: async () => {
+    await delay(160);
+    return {
+      is_feasible: true,
+      violations: [],
+      estimated_cost_inr: 80000,
+      activation_time_minutes: 60,
+      warnings: [],
+    };
+  },
+  optimizeRecovery: async (simulationId) => {
+    await delay(260);
+    const rec = db.recoveries.get(simulationId) || (await mockApi.generateRecovery(simulationId));
+    const best = rec.candidates?.find((c) => c.is_feasible) || rec.candidates?.[0];
+    return {
+      status: "optimal",
+      is_optimal: true,
+      is_feasible: Boolean(best?.is_feasible),
+      solver_backend: "mock",
+      selected_resources: best?.required_resources || [],
+      allocated_capacity: 5000,
+      unresolved_demand: 0,
+      total_cost_inr: best?.estimated_cost_inr || 0,
+      max_activation_time_minutes: best?.activation_time_minutes || 0,
+      actions: best?.actions || [],
+      notes: ["Mock optimization response"],
+    };
   },
   getComparison: async (simulationId) => {
     await delay(140);

@@ -13,4 +13,9 @@ export const templateApi = {
     const { data } = await apiClient.get(ENDPOINTS.TEMPLATE_BY_OCCASION(occasion));
     return data;
   },
+  getScenarios: async (occasion) => {
+    if (USE_MOCKS) return mockApi.getTemplateScenarios(occasion);
+    const { data } = await apiClient.get(ENDPOINTS.TEMPLATE_SCENARIOS(occasion));
+    return data;
+  },
 };
