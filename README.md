@@ -55,19 +55,18 @@ Large winter events — **music concerts**, **weddings**, and **Christmas carniv
 ## Architecture
 
 ```mermaid
-flowchart LR
-    User(["Organizer / Browser"])
-    FE["Frontend\nNext.js 16 + React Flow\n(Port 3000 / AWS Amplify)"]
-    BE["Main Backend\nFastAPI + Simulation Engine\nNetworkX · OR-Tools · Postgres/Memory\n(Port 8000 / EC2 + Caddy HTTPS)"]
-    AG["Recovery Agent\nFastAPI + Strands Agents\nBounded Planner & Verifier\n(Port 8001 / EC2 + Docker)"]
-    LLM["LLM Provider\nAWS Bedrock or Groq\n(Optional Failover)"]
+flowchart TB
+    U([Organizer / browser]) --> F["AWS Amplify<br/>Next.js frontend"]
+    F --> B["Amazon EC2<br/>FastAPI backend + simulation"]
+    B --> A["Amazon EC2<br/>Strands recovery agent"]
+    A --> M["Amazon Bedrock<br/>Live model"]
+    A -.->|validate and replay| B
 
-    User -->|"90s recovery timeout"| FE
-    FE -->|"REST /api/v1"| BE
-    BE -->|"POST /api/v1/recovery\n(75s timeout)"| AG
-    AG -->|"X-Recovery-Contract: agent-v1\nsnapshot · validate-plan · replay · optimize\n(8s per call, 60s total budget)"| BE
-    AG <-->|"Tool calling &\nstructured proposals"| LLM
+    classDef aws fill:#232f3e,stroke:#ff9900,color:#ffffff
+    class F,B,A,M aws
 ```
+
+The frontend calls the backend REST API. The backend delegates recovery to the agent; the agent consults Bedrock and sends candidate plans back to the backend for validation and replay. Groq is an optional alternative model provider. See the timed sequence diagram below for the request paths and timeout limits.
 
 ### Snapshot-Bound Recovery Loop
 
