@@ -13,10 +13,30 @@ const delay = (ms = 220) => new Promise((resolve) => setTimeout(resolve, ms));
 const clone = (val) => JSON.parse(JSON.stringify(val));
 let simCounter = 0;
 
+const PUBLIC_WORKSPACE = "__public__";
+const WORKSPACE_STORAGE_KEY = "wintercore_workspace_id";
+
+function currentWorkspaceId() {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.localStorage.getItem(WORKSPACE_STORAGE_KEY) || null;
+  } catch {
+    return null;
+  }
+}
+
+function canReadMockEvent(ev) {
+  const ws = currentWorkspaceId();
+  if (!ws) return true;
+  return ev?.owner_id === PUBLIC_WORKSPACE || ev?.owner_id === ws;
+}
+
 // In-memory store seeded with realistic hackathon fixtures
 const db = {
   templates: clone(templatesData),
-  events: new Map(clone(eventsData).map((e) => [e.id, e])),
+  events: new Map(
+    clone(eventsData).map((e) => [e.id, { ...e, owner_id: PUBLIC_WORKSPACE }])
+  ),
   graphs: new Map([["evt_001", clone(graphData)]]),
   simulations: new Map([["sim_001", clone(simulationData)]]),
   recoveries: new Map([["sim_001", clone(recoveryData)]]),
@@ -307,7 +327,7 @@ export const mockApi = {
   // Events
   listEvents: async () => {
     await delay(150);
-    return Array.from(db.events.values()).map(clone);
+    return Array.from(db.events.values()).filter(canReadMockEvent).map(clone);
   },
   getEvent: async (eventId) => {
     await delay(140);
@@ -320,6 +340,7 @@ export const mockApi = {
     const event = {
       ...payload,
       id,
+      owner_id: currentWorkspaceId() || PUBLIC_WORKSPACE,
       status: "draft",
       created_at: new Date().toISOString(),
     };
@@ -452,7 +473,10 @@ export const mockApi = {
           db.recoveries.get(s.simulation_id)?.candidates?.find((c) => c.is_feasible)?.title || "Not generated",
         executed_at: s.created_at,
       }));
-    return [...extras, ...clone(db.history)];
+    return [...extras, ...clone(db.history)].filter((item) => {
+      const ev = db.events.get(item.event_id);
+      return !ev || canReadMockEvent(ev);
+    });
   },
   listEventHistory: async (eventId) => {
     const all = await mockApi.listHistory();

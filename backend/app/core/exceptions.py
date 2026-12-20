@@ -20,6 +20,11 @@ class EventNotFoundError(SeasonForgeError):
     error_code = "EVENT_NOT_FOUND"
 
 
+class ForbiddenError(SeasonForgeError):
+    status_code = 403
+    error_code = "FORBIDDEN"
+
+
 class TemplateNotFoundError(SeasonForgeError):
     status_code = 404
     error_code = "TEMPLATE_NOT_FOUND"

@@ -6,6 +6,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 
 from app.core.config import get_settings
+from app.core.workspace import PUBLIC_WORKSPACE_ID
 from app.integrations.agent_client import AgentClient
 from app.integrations.template_loader import TemplateLoader
 from app.repositories.event_repository import EventRepository
@@ -104,7 +105,9 @@ def _seed_demo_data(container: ServiceContainer) -> None:
     """Seed sample events and run real initial simulations on evt_001 so frontend demo routes work immediately."""
     sample_events = container.template_loader.load_sample_events()
     for ev in sample_events:
-        container.event_repo.create_event(ev)
+        seeded = dict(ev)
+        seeded["owner_id"] = PUBLIC_WORKSPACE_ID
+        container.event_repo.create_event(seeded)
 
     if container.event_repo.get_event_by_id("evt_001"):
         container.graph_service.generate_graph("evt_001")
