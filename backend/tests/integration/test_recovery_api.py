@@ -1,3 +1,4 @@
+import pytest
 from fastapi.testclient import TestClient
 
 from app.api.dependencies import get_container
@@ -111,3 +112,78 @@ def test_agent_outcome_reaches_recovery_dashboard(fresh_container, monkeypatch):
     assert result["termination_reason"] == "unsupported_actions"
     assert result["recommended_plan_id"] is None
     assert result["comparison"]["after"] == result["comparison"]["before"]
+
+
+@pytest.mark.parametrize("available_quantity", [1, 0, None])
+def test_exhausted_agent_search_uses_verified_backend_recovery(
+    fresh_container, monkeypatch, available_quantity
+):
+    event = fresh_container.event_repo.get_event_by_id("evt_001")
+    fresh_container.event_service.update_event(
+        "evt_001",
+        {
+            "resources": [{
+                "id": "test_venue",
+                "name": "Reserved venue",
+                "type": "backup",
+                "primary_resource_id": "outdoor_venue",
+                "available_quantity": available_quantity,
+                "backup_capacity": event["expected_attendees"],
+                "activation_cost_inr": 1000,
+                "activation_time_minutes": 5,
+            }] if available_quantity is not None else [],
+        },
+    )
+    sim = fresh_container.simulation_service.run_single_simulation(
+        "evt_001",
+        {"type": "venue_unavailable", "target_node": "outdoor_venue", "severity": 95},
+    )
+
+    async def exhausted(ids):
+        return {
+            **ids,
+            "data_mode": "real",
+            "status": "no_feasible_plan",
+            "termination_reason": "search_exhausted",
+            "recommended_plan": None,
+            "candidate_results": [],
+            "execution_history": [],
+        }
+
+    monkeypatch.setattr(
+        fresh_container.recovery_service.agent_client, "request_recovery_plan", exhausted
+    )
+    api = create_app()
+    api.dependency_overrides[get_container] = lambda: fresh_container
+    client = TestClient(api)
+    url = f"/api/v1/simulations/{sim['simulation_id']}"
+    snapshot = client.get(f"{url}/snapshot").json()
+    if available_quantity is not None:
+        resource = snapshot["resources"][0]
+        assert resource["type"] == "venue"
+        assert resource["available"] == bool(available_quantity)
+    else:
+        assert snapshot["resources"] == []
+
+    response = client.post(f"{url}/recovery")
+    assert response.status_code == 200
+    result = response.json()
+    assert all(plan["title"] != "Expedited external auxiliary lease" for plan in result["candidates"])
+    replay = client.post(f"{url}/replay")
+    if not available_quantity:
+        assert replay.status_code == 409
+        assert "No validated recovery plan" in replay.json()["detail"]
+        assert result["termination_reason"] == "search_exhausted"
+        assert result["recommended_plan_id"] is None
+        assert result["comparison"]["after"] == result["comparison"]["before"]
+        return
+    assert replay.status_code == 200
+    assert replay.json()["comparison"] == result["comparison"]
+    assert replay.json()["recovered_graph_state"] != sim["node_statuses"]
+    assert result["termination_reason"] == "backend_fallback"
+    assert result["comparison"]["after"]["impact_score"] < result["comparison"]["before"]["impact_score"]
+    recommendation = next(
+        plan for plan in result["candidates"] if plan["plan_id"] == result["recommended_plan_id"]
+    )
+    assert recommendation["is_feasible"]
+    assert recommendation["actions"][0]["resource_id"] == "test_venue"

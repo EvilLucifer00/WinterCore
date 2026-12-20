@@ -198,7 +198,11 @@ class SimulationState:
             r_name = str(_get(res, "name", rid))
             r_type = str(_get(res, "type", "backup"))
             backup_for = _get(res, "backup_for") or _get(res, "primary_resource_id")
-            avail_qty = float(_get(res, "available_quantity", 1) or 1)
+            target = state.get_node(backup_for) if backup_for else None
+            if r_type == "backup" and target and target.type == "venue":
+                r_type = "venue"
+            quantity = _get(res, "available_quantity", 1)
+            avail_qty = float(1 if quantity is None else quantity)
             cap = _get(res, "backup_capacity")
             if cap is None:
                 cap = _get(res, "capacity", 0)
