@@ -8,7 +8,7 @@ python-dotenv==1.2.4
 pydantic-settings
 networkx
 ortools
-sqlalchemy
+sqlalchemy[asyncio]
 asyncpg
 alembic
 redis
