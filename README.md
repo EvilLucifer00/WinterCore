@@ -56,16 +56,20 @@ Large winter events — **music concerts**, **weddings**, and **Christmas carniv
 ```mermaid
 flowchart TB
     U([Organizer / browser]) --> F["AWS Amplify<br/>Next.js frontend"]
-    F --> B["Amazon EC2<br/>FastAPI backend"]
-    B --> A["Amazon EC2<br/>Strands recovery service"]
+    subgraph VPC["Amazon VPC"]
+        B["Amazon EC2<br/>FastAPI backend"] --> A["Amazon EC2<br/>Strands recovery service"]
+        B --> R["Amazon RDS<br/>PostgreSQL data"]
+        B --> C["Amazon ElastiCache<br/>Redis rate limits"]
+    end
+    F --> B
     A --> G["Groq API<br/>demo model"]
     A -.->|validate and replay| B
 
     classDef aws fill:#232f3e,stroke:#ff9900,color:#ffffff
-    class F,B,A aws
+    class F,B,A,R,C aws
 ```
 
-The deployed frontend on **AWS Amplify** calls the **EC2 backend** REST API. The backend delegates recovery to the separate **EC2 agent**, which used **Groq** for the demo and sends candidates back for validation and replay. Amazon Bedrock is an alternative adapter in the architecture, but live use was blocked by the account's zero-token quota. See the timed sequence diagram below for request paths and timeout limits.
+The deployed frontend on **AWS Amplify** calls the **EC2 backend** REST API. The backend and separate **EC2 agent** run in an **Amazon VPC**. **Amazon RDS for PostgreSQL** stores application data, while **Amazon ElastiCache for Redis** backs shared API rate limiting. The agent used **Groq** for the demo and sends candidates back for validation and replay. Amazon Bedrock is an alternative adapter in the architecture, but live use was blocked by the account's zero-token quota. See the timed sequence diagram below for request paths and timeout limits.
 
 ### Snapshot-Bound Recovery Loop
 
@@ -178,13 +182,15 @@ Check liveness and active adapter modes at `GET http://localhost:8001/api/v1/hea
 
 ## Deployment & Timeout Budget
 
-The frontend is deployed on **AWS Amplify**. The main backend and separate recovery agent backend are deployed on **Amazon EC2**. The agent calls **Groq** for live model inference in the demo; Groq is external to AWS. The repository includes Dockerfiles for the services and `amplify.yml` for the frontend build.
+The frontend is deployed on **AWS Amplify**. The main backend and separate recovery agent backend run on **Amazon EC2** within an **Amazon VPC**. **Amazon RDS for PostgreSQL** provides persistent storage, and **Amazon ElastiCache for Redis** supports shared rate limiting. The agent calls **Groq** for live model inference in the demo; Groq is external to AWS. The repository includes Dockerfiles for the services and `amplify.yml` for the frontend build.
 
-| Component | Demo Hosting | Container Port | Timeout Setting |
+| Component | Demo Hosting | Port | Configuration / Timeout |
 |---|---|---:|---|
 | **Frontend** | AWS Amplify (`amplify.yml`) | `3000` | `90s` recovery request timeout |
 | **Main Backend** | Amazon EC2 (`backend/Dockerfile` available) | `8000` | `AGENT_TIMEOUT_SECONDS=75` |
 | **Recovery Agent** | Separate Amazon EC2 instance (`agent/Dockerfile` available) | `8001` | `AGENT_TIMEOUT_SECONDS=60`, `BACKEND_TIMEOUT_SECONDS=8` |
+| **Database** | Amazon RDS for PostgreSQL in the VPC | `5432` | Configured through `STORAGE_BACKEND=postgres` and `DATABASE_URL` |
+| **Rate limiting** | Amazon ElastiCache for Redis in the VPC | `6379` | Configured through `REDIS_URL` |
 
 The connected deployment uses nested timeout ceilings (`90s → 75s → 60s → 8s`) so an inner service has time to respond before an outer request times out.
 
@@ -219,7 +225,7 @@ sequenceDiagram
     Frontend-->>Organizer: Before/after impact and remaining risks
 ```
 
-The labels are **configured timeout ceilings, not expected elapsed durations**. This diagram shows the deployed Groq demo path. The agent also includes an Amazon Bedrock adapter, but the zero-token quota prevented a live Bedrock run. Keep the agent endpoint private to the backend.
+The labels are **configured timeout ceilings, not expected elapsed durations**. This diagram focuses on the recovery request path; the backend also uses RDS and ElastiCache as shown in the architecture diagram. The agent includes an Amazon Bedrock adapter, but the zero-token quota prevented a live Bedrock run. Keep the agent endpoint private to the backend.
 
 ---
 
@@ -230,7 +236,7 @@ The labels are **configured timeout ceilings, not expected elapsed durations**. 
 | **Frontend** | Next.js 16 (App Router), React 19, Tailwind CSS v4, `@xyflow/react`, `@dagrejs/dagre`, Zustand, TanStack Query, React Hook Form + Zod, Recharts, Motion, Three.js, Lucide React, Sonner |
 | **Backend & Engine** | FastAPI, Pydantic v2, NetworkX (`MultiDiGraph`), Google OR-Tools (CP-SAT), SQLAlchemy + asyncpg + Alembic (PostgreSQL), Redis (shared rate limiting), structlog, Prometheus client |
 | **Recovery service** | FastAPI, Strands Agents, Groq demo model, deterministic local mock planner, `pydantic-settings`, `httpx` |
-| **AWS and QA** | AWS Amplify, Amazon EC2, Amazon Bedrock adapter (live use blocked by quota), Docker, Vitest, ESLint, pytest, pytest-cov, Ruff |
+| **AWS and QA** | AWS Amplify, Amazon EC2, Amazon RDS for PostgreSQL, Amazon ElastiCache for Redis, Amazon VPC, Amazon Bedrock adapter (live use blocked by quota), Docker, Vitest, ESLint, pytest, pytest-cov, Ruff |
 
 ---
 
