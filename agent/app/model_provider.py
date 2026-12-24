@@ -1,14 +1,16 @@
 from app.config import ModelProvider, Settings
 
+GROQ_STRICT_MODELS = {"openai/gpt-oss-20b", "openai/gpt-oss-120b"}
+
 
 def create_model(settings: Settings, provider: ModelProvider | None = None):
     if (provider or settings.model_provider) == "groq":
-        from strands.models.openai import OpenAIModel
+        from app.groq_model import GroqModel
 
         params = {"max_completion_tokens": 1024, "temperature": 0.1, "stream_options": None}
-        if settings.groq_model_id in {"openai/gpt-oss-20b", "openai/gpt-oss-120b"}:
+        if settings.groq_model_id in GROQ_STRICT_MODELS:
             params["extra_body"] = {"include_reasoning": False, "reasoning_effort": "low"}
-        return OpenAIModel(
+        return GroqModel(
             client_args={
                 "api_key": settings.groq_api_key.get_secret_value(),
                 "base_url": "https://api.groq.com/openai/v1",

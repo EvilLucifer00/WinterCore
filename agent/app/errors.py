@@ -30,3 +30,8 @@ class ExecutionLimitExceeded(ServiceError):
 class ModelUnavailable(ServiceError):
     code = "model_unavailable"
     http_status = 503
+
+
+class InvalidModelOutput(ServiceError):
+    code = "invalid_model_output"
+    http_status = 502

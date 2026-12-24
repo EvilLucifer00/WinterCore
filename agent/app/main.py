@@ -97,8 +97,7 @@ def create_app(
                 if planner_factory
                 else (MockPlanner() if config.use_mock_model else StrandsPlanner())
             )
-            explain = planner.explain if isinstance(planner, StrandsPlanner) else None
-            await run_recovery(run, backend, planner, explain=explain)
+            await run_recovery(run, backend, planner)
             if run.error and run.best is None:
                 return error_response(run.error, run)
             response = build_response(run)

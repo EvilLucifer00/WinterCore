@@ -1,4 +1,6 @@
-from app.schemas import Recommendation, RecommendedPlan, RecoveryResponse
+from collections import Counter
+
+from app.schemas import Recommendation, RecommendedPlan, RecoveryResponse, ReplayResult
 from app.workflow import Run
 
 PREPARATIONS = {
@@ -7,6 +9,26 @@ PREPARATIONS = {
     "DEADLINE_EXCEEDED": "Confirm a backup with an activation time within the event deadline.",
     "INCOMPATIBLE_RESOURCE": "Confirm that the backup supports the affected arrangements.",
 }
+
+
+def explain_replay(replay: ReplayResult) -> str:
+    metrics = replay.metrics_after
+    statuses = Counter(replay.node_statuses.get(node) for node in replay.remaining_failures)
+    groups = [f"{statuses[status]} {status}" for status in ("failed", "blocked", "degraded", "warning")
+              if statuses[status]]
+    if unspecified := len(replay.remaining_failures) - sum(
+        statuses[status] for status in ("failed", "blocked", "degraded", "warning")
+    ):
+        groups.append(f"{unspecified} with unspecified status")
+    remaining = (f"Remaining replay issues: {', '.join(groups)}." if groups
+                 else "The replay recorded no remaining failures.")
+    return (
+        f"Replay reduced simulated impact from {replay.impact_before} to {replay.impact_after}. "
+        f"Affected attendees: {metrics.affected_attendees:,}. "
+        f"Schedule delay: {metrics.schedule_delay_minutes:,} minutes. "
+        f"Activation: {replay.activation_time_minutes:,} minutes. Cost: INR {replay.cost_inr:,}. "
+        f"{remaining} Confirm backup arrangements before the event."
+    )
 
 
 def recommendations(run: Run) -> tuple[Recommendation, ...]:
@@ -51,6 +73,7 @@ def build_response(run: Run) -> RecoveryResponse:
     recommendation = None
     impact_after = None
     issues = ()
+    explanation = None
     if run.snapshot and baseline:
         failure = run.snapshot.failure
         issues = tuple(
@@ -63,6 +86,7 @@ def build_response(run: Run) -> RecoveryResponse:
         replay = run.best.replay
         assert replay is not None
         impact_after, issues = replay.impact_after, replay.remaining_failures
+        explanation = explain_replay(replay)
         status = "completed" if impact_after == 0 and not issues else "partially_recovered"
         recommendation = RecommendedPlan(
             **run.best.candidate.model_dump(),
@@ -86,9 +110,14 @@ def build_response(run: Run) -> RecoveryResponse:
     if status == "attempt_limit_reached":
         unresolved = "The bounded search ended without a verified improvement."
     elif status == "no_feasible_plan" and run.reason == "search_exhausted":
-        unresolved = (
-            f"The planner ended the bounded search without a verified plan. {unresolved or ''}"
-        ).strip()
+        blockers = sorted({violation.type.lower().replace("_", " ") for record in run.attempts
+                           for violation in record.violations})
+        if blockers:
+            unresolved = f"No improving plan was verified. Validation rejected candidates for: {', '.join(blockers)}."
+        elif any(record.status == "non_improving" for record in run.attempts):
+            unresolved = "The verified recovery replays did not reduce simulated impact."
+        else:
+            unresolved = unresolved or "The search ended without a verified recovery plan."
 
     return RecoveryResponse(
         execution_id=run.execution_id,
@@ -106,5 +135,5 @@ def build_response(run: Run) -> RecoveryResponse:
         remaining_issues=issues,
         preventive_recommendations=recommendations(run) if run.snapshot else (),
         execution_history=run.steps,
-        recommendation_explanation=run.recommendation_explanation,
+        recommendation_explanation=explanation,
     )

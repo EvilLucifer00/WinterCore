@@ -7,6 +7,7 @@ from test_workflow import make_run
 from app.backend import MockBackend
 from app.errors import ModelUnavailable
 from app.planners import StrandsPlanner
+from app.response import build_response
 from app.workflow import run_recovery
 
 
@@ -28,17 +29,17 @@ class ToolModel(Model):
         self.rounds += 1
         if self.rounds == 1:
             prompt = json.loads(messages[-1]["content"][0]["text"])
-            assert prompt["apparent_single_venue_options"][0]["action"] == {
-                "type": "CHANGE_VENUE",
-                "target": "outdoor_venue",
-                "resource_id": "indoor_backup_b",
-                "allocated_attendees": 5000,
-            }
+            if "apparent_single_venue_options" in prompt:
+                assert prompt["apparent_single_venue_options"][0]["action"] == {
+                    "type": "CHANGE_VENUE",
+                    "target": "outdoor_venue",
+                    "resource_id": "indoor_backup_b",
+                    "allocated_attendees": 5000,
+                }
+            else:
+                assert prompt["available_venues"][0]["resource_id"] == "indoor_backup_b"
         name, data = next(self.calls)
         if isinstance(data, str):
-            evidence = json.loads(messages[-1]["content"][0]["text"])
-            assert evidence["impact_after"] == 30
-            assert evidence["actions"][0]["resource_id"] == "indoor_backup_b"
             yield {"messageStart": {"role": "assistant"}}
             yield {"contentBlockDelta": {"delta": {"text": data}, "contentBlockIndex": 0}}
             yield {"contentBlockStop": {"contentBlockIndex": 0}}
@@ -55,11 +56,7 @@ class ToolModel(Model):
                 "simulate_recovery",
                 "optimize_resources",
             }
-            if "explanation" in data:
-                evidence = json.loads(messages[-1]["content"][0]["text"])
-                assert evidence["impact_after"] == 30
-                assert evidence["actions"][0]["resource_id"] == "indoor_backup_b"
-            elif "get_available_resources" in tool_names:
+            if "get_available_resources" in tool_names:
                 assert any(
                     "indoor_backup_b" in str(content.get("toolResult", ""))
                     for message in messages
@@ -108,11 +105,7 @@ PROPOSAL = {
 
 @pytest.mark.asyncio
 async def test_provider_failure_switches_for_rest_of_recovery(monkeypatch):
-    explanation = "Confirm backup B before the event. The simulated impact fell to 30."
-    backup = ToolModel([
-        (None, {"resource_id": "indoor_backup_b"}),
-        (None, explanation),
-    ])
+    backup = ToolModel([(None, '{"resource_id":"indoor_backup_b"}')])
     started = []
 
     def model_factory(settings, provider):
@@ -123,15 +116,13 @@ async def test_provider_failure_switches_for_rest_of_recovery(monkeypatch):
 
     monkeypatch.setattr("app.planners.create_model", model_factory)
     planner = StrandsPlanner()
-    run = await run_recovery(
-        make_run(fallback_model_provider="groq"), MockBackend(), planner, explain=planner.explain
-    )
-    assert started == ["bedrock", "groq", "groq"]
+    run = await run_recovery(make_run(fallback_model_provider="groq"), MockBackend(), planner)
+    assert started == ["bedrock", "groq"]
     assert run.error is None
     assert run.reason == "search_exhausted"
     assert len(run.attempts) == 1
     assert run.best.replay.impact_after == 30
-    assert run.recommendation_explanation == explanation
+    assert "impact from 89 to 30" in build_response(run).recommendation_explanation
 
 
 @pytest.mark.asyncio
@@ -151,25 +142,18 @@ async def test_strands_tool_call_and_structured_proposal():
 
 @pytest.mark.asyncio
 async def test_strands_optimizer_and_explanation_use_verified_replay():
-    explanation = "Confirm backup B. Replay reduced the impact to 30."
     model = ToolModel(
         [
             ("optimize_resources", {}),
             (None, PROPOSAL),
-            (None, {"explanation": explanation}),
         ]
     )
     planner = StrandsPlanner(model)
-    run = await run_recovery(
-        make_run(max_plan_attempts=1, enable_optimizer=True),
-        MockBackend(),
-        planner,
-        explain=planner.explain,
-    )
+    run = await run_recovery(make_run(max_plan_attempts=1, enable_optimizer=True), MockBackend(), planner)
     assert run.best.replay.impact_after == 30
-    assert run.recommendation_explanation == explanation
-    assert run.model_calls == 3
-    assert [step.operation for step in run.steps][-1] == "explain_recommendation"
+    assert "Schedule delay: 20 minutes." in build_response(run).recommendation_explanation
+    assert model.rounds == run.model_calls == 2
+    assert [step.operation for step in run.steps][-1] == "simulate_recovery"
 
 
 @pytest.mark.asyncio

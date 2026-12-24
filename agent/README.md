@@ -83,8 +83,4 @@ revalidates the action and runs on a clone of the captured state and graph. The 
 offers single-venue suggestions through the same contract. Simulations created before
 graph capture was added must be rerun for agent recovery.
 
-When a verified recovery has time and model calls
-remaining, the agent can return a short `recommendation_explanation` based on
-the selected replay. Replay fields and the preventive checklist provide the
-authoritative details. Action support remains limited to `CHANGE_VENUE` until the
-backend confirms additional actions.
+The agent renders `recommendation_explanation` directly from the selected replay. It preserves measured impact, delay, activation time, costs and remaining facility statuses. GPT-OSS on Groq uses a strict JSON schema that contains the current eligible backup venue IDs. The agent checks selections again before validation and replay. An invalid model output can receive one corrective retry per execution within the existing limits. Action support remains limited to `CHANGE_VENUE` until the backend confirms additional actions.

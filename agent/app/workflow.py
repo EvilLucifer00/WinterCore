@@ -2,7 +2,6 @@ import asyncio
 import hashlib
 import json
 import logging
-from collections.abc import Awaitable, Callable
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -47,6 +46,7 @@ class Run:
     started: float = field(default_factory=monotonic)
     attempt: int = 0
     model_calls: int = 0
+    model_corrections: int = 0
     tool_calls: int = 0
     steps: list[ExecutionStep] = field(default_factory=list)
     attempts: list[AttemptRecord] = field(default_factory=list)
@@ -55,7 +55,6 @@ class Run:
     reason: str = "attempt_limit_reached"
     unresolved_reason: str | None = None
     best: AttemptRecord | None = None
-    recommendation_explanation: str | None = None
 
     def remaining(self) -> float:
         return self.started + self.settings.agent_timeout_seconds - monotonic()
@@ -157,13 +156,19 @@ class Operations:
         if len(actions) > self.run.settings.max_actions_per_plan:
             return (Violation(type="ACTION_LIMIT_EXCEEDED"),)
         nodes = {node.id for node in self.snapshot.graph.nodes}
-        resources = {resource.id for resource in self.snapshot.resources}
+        resources = {resource.id: resource for resource in self.snapshot.resources}
         violations = []
         for action in actions:
+            resource = resources.get(action.resource_id)
             for invalid, code in (
                 (action.type not in self.snapshot.supported_actions, "UNSUPPORTED_ACTION"),
                 (action.target not in nodes, "UNKNOWN_TARGET"),
-                (action.resource_id not in resources, "UNKNOWN_RESOURCE"),
+                (resource is None, "UNKNOWN_RESOURCE"),
+                (action.target in nodes and action.target != self.snapshot.failure.root_cause,
+                 "UNSUPPORTED_TARGET"),
+                (resource is not None and
+                 (resource.type != "venue" or resource.backup_for != action.target),
+                 "INCOMPATIBLE_RESOURCE"),
             ):
                 if invalid:
                     violations.append(
@@ -270,8 +275,6 @@ async def run_recovery(
     run: Run,
     backend: BackendProtocol,
     planner: Planner,
-    *,
-    explain: Callable[[Run], Awaitable[str]] | None = None,
 ) -> Run:
     try:
         async with asyncio.timeout(max(0, run.remaining())):
@@ -349,18 +352,6 @@ async def run_recovery(
                 if replay.impact_after == 0 and not replay.remaining_failures and not minimize_cost:
                     run.reason = "goal_met"
                     break
-            if explain and run.best and run.model_calls < run.settings.max_model_calls:
-                try:
-                    with run.track("explain_recommendation", run.best.candidate_id):
-                        async with asyncio.timeout(
-                            min(
-                                run.remaining() / 2,
-                                run.settings.backend_timeout_seconds,
-                            )
-                        ):
-                            run.recommendation_explanation = await explain(run)
-                except (TimeoutError, ServiceError):
-                    pass
     except TimeoutError:
         run.reason = "timeout"
     except ExecutionLimitExceeded:
@@ -377,6 +368,7 @@ async def run_recovery(
                 "duration_ms": int((monotonic() - run.started) * 1000),
                 "attempts": run.attempt,
                 "model_calls": run.model_calls,
+                "model_corrections": run.model_corrections,
                 "tool_calls": run.tool_calls,
             }
         )
