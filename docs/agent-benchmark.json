@@ -1,0 +1,580 @@
+{
+  "environment": {
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.13",
+    "logical_cpus": 12,
+    "mode": "Two local HTTP services, deterministic planner, in-memory simulator"
+  },
+  "scenarios": [
+    {
+      "scenario": "reject_then_recover",
+      "attendees": 600,
+      "status": "partially_recovered",
+      "reason": "search_exhausted",
+      "impact_before": 72,
+      "impact_after": 23,
+      "selected": "fast",
+      "cost_inr": 80000.0,
+      "activation_minutes": 5.0,
+      "replayed_candidates": 1,
+      "violations": [
+        "INSUFFICIENT_CAPACITY"
+      ],
+      "preventive_recommendations": 2,
+      "replay_metrics": {
+        "affected_attendees": 0,
+        "disrupted_arrangements": 0,
+        "schedule_delay_minutes": 30
+      }
+    },
+    {
+      "scenario": "exact_limits",
+      "attendees": 600,
+      "status": "partially_recovered",
+      "reason": "search_exhausted",
+      "impact_before": 72,
+      "impact_after": 33,
+      "selected": "exact",
+      "cost_inr": 100000.0,
+      "activation_minutes": 90.0,
+      "replayed_candidates": 1,
+      "violations": [],
+      "preventive_recommendations": 1,
+      "replay_metrics": {
+        "affected_attendees": 0,
+        "disrupted_arrangements": 0,
+        "schedule_delay_minutes": 90
+      }
+    },
+    {
+      "scenario": "capacity_over",
+      "attendees": 600,
+      "status": "no_feasible_plan",
+      "reason": "search_exhausted",
+      "impact_before": 72,
+      "impact_after": null,
+      "selected": null,
+      "cost_inr": null,
+      "activation_minutes": null,
+      "replayed_candidates": 0,
+      "violations": [
+        "INSUFFICIENT_CAPACITY"
+      ],
+      "preventive_recommendations": 1,
+      "replay_metrics": null
+    },
+    {
+      "scenario": "budget_over",
+      "attendees": 600,
+      "status": "no_feasible_plan",
+      "reason": "search_exhausted",
+      "impact_before": 72,
+      "impact_after": null,
+      "selected": null,
+      "cost_inr": null,
+      "activation_minutes": null,
+      "replayed_candidates": 0,
+      "violations": [
+        "BUDGET_EXCEEDED"
+      ],
+      "preventive_recommendations": 1,
+      "replay_metrics": null
+    },
+    {
+      "scenario": "deadline_over",
+      "attendees": 600,
+      "status": "no_feasible_plan",
+      "reason": "search_exhausted",
+      "impact_before": 72,
+      "impact_after": null,
+      "selected": null,
+      "cost_inr": null,
+      "activation_minutes": null,
+      "replayed_candidates": 0,
+      "violations": [
+        "TIME_EXCEEDED"
+      ],
+      "preventive_recommendations": 0,
+      "replay_metrics": null
+    },
+    {
+      "scenario": "unavailable",
+      "attendees": 600,
+      "status": "no_feasible_plan",
+      "reason": "search_exhausted",
+      "impact_before": 76,
+      "impact_after": null,
+      "selected": null,
+      "cost_inr": null,
+      "activation_minutes": null,
+      "replayed_candidates": 0,
+      "violations": [],
+      "preventive_recommendations": 0,
+      "replay_metrics": null
+    },
+    {
+      "scenario": "no_backup",
+      "attendees": 600,
+      "status": "no_feasible_plan",
+      "reason": "search_exhausted",
+      "impact_before": 76,
+      "impact_after": null,
+      "selected": null,
+      "cost_inr": null,
+      "activation_minutes": null,
+      "replayed_candidates": 0,
+      "violations": [],
+      "preventive_recommendations": 0,
+      "replay_metrics": null
+    },
+    {
+      "scenario": "unsupported_failure",
+      "attendees": 600,
+      "status": "no_feasible_plan",
+      "reason": "unsupported_actions",
+      "impact_before": 62,
+      "impact_after": null,
+      "selected": null,
+      "cost_inr": null,
+      "activation_minutes": null,
+      "replayed_candidates": 0,
+      "violations": [],
+      "preventive_recommendations": 0,
+      "replay_metrics": null
+    },
+    {
+      "scenario": "rank_by_impact",
+      "attendees": 600,
+      "status": "partially_recovered",
+      "reason": "search_exhausted",
+      "impact_before": 72,
+      "impact_after": 23,
+      "selected": "fast",
+      "cost_inr": 80000.0,
+      "activation_minutes": 5.0,
+      "replayed_candidates": 2,
+      "violations": [],
+      "preventive_recommendations": 1,
+      "replay_metrics": {
+        "affected_attendees": 0,
+        "disrupted_arrangements": 0,
+        "schedule_delay_minutes": 30
+      }
+    },
+    {
+      "scenario": "rank_by_cost",
+      "attendees": 600,
+      "status": "partially_recovered",
+      "reason": "search_exhausted",
+      "impact_before": 72,
+      "impact_after": 29,
+      "selected": "cheap",
+      "cost_inr": 25000.0,
+      "activation_minutes": 75.0,
+      "replayed_candidates": 2,
+      "violations": [],
+      "preventive_recommendations": 1,
+      "replay_metrics": {
+        "affected_attendees": 0,
+        "disrupted_arrangements": 0,
+        "schedule_delay_minutes": 75
+      }
+    },
+    {
+      "scenario": "reject_then_recover",
+      "attendees": 3500,
+      "status": "partially_recovered",
+      "reason": "search_exhausted",
+      "impact_before": 72,
+      "impact_after": 23,
+      "selected": "fast",
+      "cost_inr": 80000.0,
+      "activation_minutes": 5.0,
+      "replayed_candidates": 1,
+      "violations": [
+        "INSUFFICIENT_CAPACITY"
+      ],
+      "preventive_recommendations": 2,
+      "replay_metrics": {
+        "affected_attendees": 0,
+        "disrupted_arrangements": 0,
+        "schedule_delay_minutes": 30
+      }
+    },
+    {
+      "scenario": "exact_limits",
+      "attendees": 3500,
+      "status": "partially_recovered",
+      "reason": "search_exhausted",
+      "impact_before": 72,
+      "impact_after": 33,
+      "selected": "exact",
+      "cost_inr": 100000.0,
+      "activation_minutes": 90.0,
+      "replayed_candidates": 1,
+      "violations": [],
+      "preventive_recommendations": 1,
+      "replay_metrics": {
+        "affected_attendees": 0,
+        "disrupted_arrangements": 0,
+        "schedule_delay_minutes": 90
+      }
+    },
+    {
+      "scenario": "capacity_over",
+      "attendees": 3500,
+      "status": "no_feasible_plan",
+      "reason": "search_exhausted",
+      "impact_before": 72,
+      "impact_after": null,
+      "selected": null,
+      "cost_inr": null,
+      "activation_minutes": null,
+      "replayed_candidates": 0,
+      "violations": [
+        "INSUFFICIENT_CAPACITY"
+      ],
+      "preventive_recommendations": 1,
+      "replay_metrics": null
+    },
+    {
+      "scenario": "budget_over",
+      "attendees": 3500,
+      "status": "no_feasible_plan",
+      "reason": "search_exhausted",
+      "impact_before": 72,
+      "impact_after": null,
+      "selected": null,
+      "cost_inr": null,
+      "activation_minutes": null,
+      "replayed_candidates": 0,
+      "violations": [
+        "BUDGET_EXCEEDED"
+      ],
+      "preventive_recommendations": 1,
+      "replay_metrics": null
+    },
+    {
+      "scenario": "deadline_over",
+      "attendees": 3500,
+      "status": "no_feasible_plan",
+      "reason": "search_exhausted",
+      "impact_before": 72,
+      "impact_after": null,
+      "selected": null,
+      "cost_inr": null,
+      "activation_minutes": null,
+      "replayed_candidates": 0,
+      "violations": [
+        "TIME_EXCEEDED"
+      ],
+      "preventive_recommendations": 0,
+      "replay_metrics": null
+    },
+    {
+      "scenario": "unavailable",
+      "attendees": 3500,
+      "status": "no_feasible_plan",
+      "reason": "search_exhausted",
+      "impact_before": 76,
+      "impact_after": null,
+      "selected": null,
+      "cost_inr": null,
+      "activation_minutes": null,
+      "replayed_candidates": 0,
+      "violations": [],
+      "preventive_recommendations": 0,
+      "replay_metrics": null
+    },
+    {
+      "scenario": "no_backup",
+      "attendees": 3500,
+      "status": "no_feasible_plan",
+      "reason": "search_exhausted",
+      "impact_before": 76,
+      "impact_after": null,
+      "selected": null,
+      "cost_inr": null,
+      "activation_minutes": null,
+      "replayed_candidates": 0,
+      "violations": [],
+      "preventive_recommendations": 0,
+      "replay_metrics": null
+    },
+    {
+      "scenario": "unsupported_failure",
+      "attendees": 3500,
+      "status": "no_feasible_plan",
+      "reason": "unsupported_actions",
+      "impact_before": 62,
+      "impact_after": null,
+      "selected": null,
+      "cost_inr": null,
+      "activation_minutes": null,
+      "replayed_candidates": 0,
+      "violations": [],
+      "preventive_recommendations": 0,
+      "replay_metrics": null
+    },
+    {
+      "scenario": "rank_by_impact",
+      "attendees": 3500,
+      "status": "partially_recovered",
+      "reason": "search_exhausted",
+      "impact_before": 72,
+      "impact_after": 23,
+      "selected": "fast",
+      "cost_inr": 80000.0,
+      "activation_minutes": 5.0,
+      "replayed_candidates": 2,
+      "violations": [],
+      "preventive_recommendations": 1,
+      "replay_metrics": {
+        "affected_attendees": 0,
+        "disrupted_arrangements": 0,
+        "schedule_delay_minutes": 30
+      }
+    },
+    {
+      "scenario": "rank_by_cost",
+      "attendees": 3500,
+      "status": "partially_recovered",
+      "reason": "search_exhausted",
+      "impact_before": 72,
+      "impact_after": 29,
+      "selected": "cheap",
+      "cost_inr": 25000.0,
+      "activation_minutes": 75.0,
+      "replayed_candidates": 2,
+      "violations": [],
+      "preventive_recommendations": 1,
+      "replay_metrics": {
+        "affected_attendees": 0,
+        "disrupted_arrangements": 0,
+        "schedule_delay_minutes": 75
+      }
+    },
+    {
+      "scenario": "reject_then_recover",
+      "attendees": 5000,
+      "status": "partially_recovered",
+      "reason": "search_exhausted",
+      "impact_before": 72,
+      "impact_after": 23,
+      "selected": "fast",
+      "cost_inr": 80000.0,
+      "activation_minutes": 5.0,
+      "replayed_candidates": 1,
+      "violations": [
+        "INSUFFICIENT_CAPACITY"
+      ],
+      "preventive_recommendations": 2,
+      "replay_metrics": {
+        "affected_attendees": 0,
+        "disrupted_arrangements": 0,
+        "schedule_delay_minutes": 30
+      }
+    },
+    {
+      "scenario": "exact_limits",
+      "attendees": 5000,
+      "status": "partially_recovered",
+      "reason": "search_exhausted",
+      "impact_before": 72,
+      "impact_after": 33,
+      "selected": "exact",
+      "cost_inr": 100000.0,
+      "activation_minutes": 90.0,
+      "replayed_candidates": 1,
+      "violations": [],
+      "preventive_recommendations": 1,
+      "replay_metrics": {
+        "affected_attendees": 0,
+        "disrupted_arrangements": 0,
+        "schedule_delay_minutes": 90
+      }
+    },
+    {
+      "scenario": "capacity_over",
+      "attendees": 5000,
+      "status": "no_feasible_plan",
+      "reason": "search_exhausted",
+      "impact_before": 72,
+      "impact_after": null,
+      "selected": null,
+      "cost_inr": null,
+      "activation_minutes": null,
+      "replayed_candidates": 0,
+      "violations": [
+        "INSUFFICIENT_CAPACITY"
+      ],
+      "preventive_recommendations": 1,
+      "replay_metrics": null
+    },
+    {
+      "scenario": "budget_over",
+      "attendees": 5000,
+      "status": "no_feasible_plan",
+      "reason": "search_exhausted",
+      "impact_before": 72,
+      "impact_after": null,
+      "selected": null,
+      "cost_inr": null,
+      "activation_minutes": null,
+      "replayed_candidates": 0,
+      "violations": [
+        "BUDGET_EXCEEDED"
+      ],
+      "preventive_recommendations": 1,
+      "replay_metrics": null
+    },
+    {
+      "scenario": "deadline_over",
+      "attendees": 5000,
+      "status": "no_feasible_plan",
+      "reason": "search_exhausted",
+      "impact_before": 72,
+      "impact_after": null,
+      "selected": null,
+      "cost_inr": null,
+      "activation_minutes": null,
+      "replayed_candidates": 0,
+      "violations": [
+        "TIME_EXCEEDED"
+      ],
+      "preventive_recommendations": 0,
+      "replay_metrics": null
+    },
+    {
+      "scenario": "unavailable",
+      "attendees": 5000,
+      "status": "no_feasible_plan",
+      "reason": "search_exhausted",
+      "impact_before": 76,
+      "impact_after": null,
+      "selected": null,
+      "cost_inr": null,
+      "activation_minutes": null,
+      "replayed_candidates": 0,
+      "violations": [],
+      "preventive_recommendations": 0,
+      "replay_metrics": null
+    },
+    {
+      "scenario": "no_backup",
+      "attendees": 5000,
+      "status": "no_feasible_plan",
+      "reason": "search_exhausted",
+      "impact_before": 76,
+      "impact_after": null,
+      "selected": null,
+      "cost_inr": null,
+      "activation_minutes": null,
+      "replayed_candidates": 0,
+      "violations": [],
+      "preventive_recommendations": 0,
+      "replay_metrics": null
+    },
+    {
+      "scenario": "unsupported_failure",
+      "attendees": 5000,
+      "status": "no_feasible_plan",
+      "reason": "unsupported_actions",
+      "impact_before": 62,
+      "impact_after": null,
+      "selected": null,
+      "cost_inr": null,
+      "activation_minutes": null,
+      "replayed_candidates": 0,
+      "violations": [],
+      "preventive_recommendations": 0,
+      "replay_metrics": null
+    },
+    {
+      "scenario": "rank_by_impact",
+      "attendees": 5000,
+      "status": "partially_recovered",
+      "reason": "search_exhausted",
+      "impact_before": 72,
+      "impact_after": 23,
+      "selected": "fast",
+      "cost_inr": 80000.0,
+      "activation_minutes": 5.0,
+      "replayed_candidates": 2,
+      "violations": [],
+      "preventive_recommendations": 1,
+      "replay_metrics": {
+        "affected_attendees": 0,
+        "disrupted_arrangements": 0,
+        "schedule_delay_minutes": 30
+      }
+    },
+    {
+      "scenario": "rank_by_cost",
+      "attendees": 5000,
+      "status": "partially_recovered",
+      "reason": "search_exhausted",
+      "impact_before": 72,
+      "impact_after": 29,
+      "selected": "cheap",
+      "cost_inr": 25000.0,
+      "activation_minutes": 75.0,
+      "replayed_candidates": 2,
+      "violations": [],
+      "preventive_recommendations": 1,
+      "replay_metrics": {
+        "affected_attendees": 0,
+        "disrupted_arrangements": 0,
+        "schedule_delay_minutes": 75
+      }
+    }
+  ],
+  "dashboard_checks_passed": 3,
+  "api_error_cases": {
+    "invalid_objective": {
+      "status": 422,
+      "code": null
+    },
+    "missing_simulation": {
+      "status": 404,
+      "code": "simulation_not_found"
+    },
+    "wrong_snapshot": {
+      "status": 409,
+      "code": "snapshot_mismatch"
+    },
+    "backend_stopped": {
+      "status": 503,
+      "code": "backend_unavailable"
+    }
+  },
+  "load": [
+    {
+      "requests": 200,
+      "max_in_flight": 1,
+      "passed": 200,
+      "p50_ms": 17.18,
+      "p95_ms": 21.64,
+      "requests_per_second": 55.83,
+      "errors": []
+    },
+    {
+      "requests": 200,
+      "max_in_flight": 10,
+      "passed": 200,
+      "p50_ms": 86.15,
+      "p95_ms": 124.52,
+      "requests_per_second": 109.65,
+      "errors": []
+    },
+    {
+      "requests": 200,
+      "max_in_flight": 25,
+      "passed": 200,
+      "p50_ms": 306.47,
+      "p95_ms": 637.41,
+      "requests_per_second": 61.72,
+      "errors": []
+    }
+  ]
+}

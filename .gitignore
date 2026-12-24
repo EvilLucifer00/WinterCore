@@ -42,3 +42,8 @@ temp/
 
 # Security audit report (never commit)
 AUDIT.md
+
+# Python test & coverage artifacts
+.coverage
+.coverage.*
+htmlcov/

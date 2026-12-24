@@ -8,6 +8,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import Response
 
+from app.core.exception_handlers import request_route, unhandled_error_handler
 from app.observability.metrics import record_request
 
 logger = logging.getLogger("seasonforge.http")
@@ -20,15 +21,20 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
         request_id = request.headers.get("X-Request-ID") or uuid.uuid4().hex[:12]
         request.state.request_id = request_id
         start = time.perf_counter()
-        response = await call_next(request)
+        try:
+            response = await call_next(request)
+        except Exception as exc:
+            # Handle before the ASGI server can log the original exception and its input.
+            response = await unhandled_error_handler(request, exc)
         duration_ms = (time.perf_counter() - start) * 1000.0
         response.headers["X-Request-ID"] = request_id
         response.headers["X-Response-Time-Ms"] = f"{duration_ms:.2f}"
-        record_request(request.method, request.url.path, response.status_code, duration_ms)
+        route = request_route(request)
+        record_request(request.method, route, response.status_code, duration_ms)
         logger.info(
             "%s %s -> %s (%.1f ms) [req=%s]",
             request.method,
-            request.url.path,
+            route,
             response.status_code,
             duration_ms,
             request_id,

@@ -1,0 +1,5 @@
+# Client and reporting environment. The two applications use their own requirements.
+httpx==0.28.1
+matplotlib==3.10.0
+psutil==5.9.0
+pydantic==2.10.3

@@ -1,0 +1,15 @@
+__pycache__/
+.mplcache*/
+.venv/
+.env
+
+# Generated reports & run artifacts (keep reporting.py generator)
+reports/*
+!reports/reporting.py
+
+# Optional: uncomment if you want to commit top-level summary docs
+# !reports/security_report.md
+# !reports/benchmark_summary.md
+
+# Optional: internal planning notes
+PLAN.md

@@ -29,13 +29,21 @@ class ReportService:
         self.recovery_service = recovery_service
 
     async def generate_report(self, simulation_id: str) -> dict[str, Any]:
-        cached = self.recovery_repo.get_report(simulation_id)
-        if cached is not None:
-            return cached
-
         sim = self.simulation_repo.get_simulation(simulation_id)
         if sim is None:
             raise SimulationNotFoundError(f"Simulation '{simulation_id}' not found.")
+
+        root_id = sim["root_cause"]
+        snapshot = self.simulation_repo.get_snapshot_by_simulation(simulation_id)
+        root_node = snapshot.state.get_node(root_id) if snapshot else None
+        root_label = root_node.label if root_node else root_id
+
+        cached = self.recovery_repo.get_report(simulation_id)
+        if cached is not None:
+            if cached["failure_scenario"]["root_cause"] != root_label:
+                cached["failure_scenario"]["root_cause"] = root_label
+                return self.recovery_repo.save_report(simulation_id, cached)
+            return cached
 
         event = self.event_repo.get_event_by_id(sim["event_id"]) or {}
         recovery = await self.recovery_service.generate_recovery(simulation_id)
@@ -80,7 +88,7 @@ class ReportService:
         checklist = [
             {
                 "id": "chk_1",
-                "task": f"Confirm standby retainer for backup covering {node_labels.get(sim['root_cause'], sim['root_cause'])}.",
+                "task": f"Confirm standby retainer for backup covering {root_label}.",
                 "priority": "Critical",
                 "owner": "Operations Lead",
             },
@@ -127,7 +135,7 @@ class ReportService:
             },
             "failure_scenario": {
                 "title": sim.get("scenario", {}).get("label", "Simulated Failure"),
-                "root_cause": sim.get("scenario", {}).get("cause") or node_labels.get(sim["root_cause"], sim["root_cause"]),
+                "root_cause": root_label,
                 "direct_dependencies": [node_labels.get(nid, nid) for nid in sim.get("directly_affected", [])],
                 "indirect_dependencies": [node_labels.get(nid, nid) for nid in sim.get("indirectly_affected", [])],
                 "impact_score_before": recovery["comparison"]["before"]["impact_score"],

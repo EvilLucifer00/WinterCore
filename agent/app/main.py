@@ -6,6 +6,7 @@ from uuid import uuid4
 
 import httpx
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app.backend import HTTPBackend, MockBackend
@@ -39,6 +40,20 @@ def create_app(
             yield
 
     app = FastAPI(title="SeasonForge Agent", lifespan=lifespan)
+
+    @app.exception_handler(RequestValidationError)
+    async def validation_error(_request: Request, error: RequestValidationError):
+        details = []
+        for issue in error.errors():
+            kind = issue["type"]
+            path = issue["loc"]
+            location = ["body"]
+            if path and path[0] == "body" and len(path) > 1 and path[1] in RecoveryRequest.model_fields:
+                location.append(path[1])
+            message = {"missing": "Field required.", "extra_forbidden": "Unexpected field.",
+                       "json_invalid": "Invalid JSON body."}.get(kind, "Invalid value.")
+            details.append({"loc": location, "msg": message, "type": kind})
+        return JSONResponse(status_code=422, content={"detail": details})
 
     @app.get("/api/v1/health")
     async def health():

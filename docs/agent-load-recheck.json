@@ -1,0 +1,245 @@
+{
+  "warmup": {
+    "scheduled": 100,
+    "correct": 100,
+    "correct_rate": 1.0,
+    "correct_rps": 9.98,
+    "outcomes": {
+      "correct": 100
+    },
+    "success_p50_ms": 35.0,
+    "success_p95_ms": 47.0,
+    "success_p99_ms": 54.0,
+    "all_outcomes_p95_ms": 47.0,
+    "dispatch_lag_p99_ms": 25.0,
+    "meets_target": true,
+    "name": "warmup",
+    "offered_rps": 10,
+    "offered_seconds": 10,
+    "total_seconds": 10.02,
+    "peak_in_flight": 1,
+    "started_at_unix": 1798012276.8225694,
+    "ended_at_unix": 1798012286.8353407,
+    "windows": [
+      {
+        "start_second": 0,
+        "scheduled": 100,
+        "correct": 100,
+        "correct_rate": 1.0,
+        "correct_rps": 10.0,
+        "outcomes": {
+          "correct": 100
+        },
+        "success_p50_ms": 35.0,
+        "success_p95_ms": 47.0,
+        "success_p99_ms": 54.0,
+        "all_outcomes_p95_ms": 47.0,
+        "dispatch_lag_p99_ms": 25.0
+      }
+    ]
+  },
+  "stages": [
+    {
+      "scheduled": 2250,
+      "correct": 2250,
+      "correct_rate": 1.0,
+      "correct_rps": 74.96,
+      "outcomes": {
+        "correct": 2250
+      },
+      "success_p50_ms": 30.67,
+      "success_p95_ms": 63.0,
+      "success_p99_ms": 78.0,
+      "all_outcomes_p95_ms": 63.0,
+      "dispatch_lag_p99_ms": 15.0,
+      "meets_target": true,
+      "name": "recheck_75",
+      "offered_rps": 75,
+      "offered_seconds": 30,
+      "total_seconds": 30.02,
+      "peak_in_flight": 10,
+      "started_at_unix": 1798012286.8353407,
+      "ended_at_unix": 1798012316.8572798,
+      "windows": [
+        {
+          "start_second": 0,
+          "scheduled": 750,
+          "correct": 750,
+          "correct_rate": 1.0,
+          "correct_rps": 75.0,
+          "outcomes": {
+            "correct": 750
+          },
+          "success_p50_ms": 28.67,
+          "success_p95_ms": 62.33,
+          "success_p99_ms": 76.33,
+          "all_outcomes_p95_ms": 62.33,
+          "dispatch_lag_p99_ms": 14.67
+        },
+        {
+          "start_second": 10,
+          "scheduled": 750,
+          "correct": 750,
+          "correct_rate": 1.0,
+          "correct_rps": 75.0,
+          "outcomes": {
+            "correct": 750
+          },
+          "success_p50_ms": 32.33,
+          "success_p95_ms": 62.0,
+          "success_p99_ms": 89.33,
+          "all_outcomes_p95_ms": 62.0,
+          "dispatch_lag_p99_ms": 14.67
+        },
+        {
+          "start_second": 20,
+          "scheduled": 750,
+          "correct": 750,
+          "correct_rate": 1.0,
+          "correct_rps": 75.0,
+          "outcomes": {
+            "correct": 750
+          },
+          "success_p50_ms": 31.67,
+          "success_p95_ms": 64.0,
+          "success_p99_ms": 77.33,
+          "all_outcomes_p95_ms": 64.0,
+          "dispatch_lag_p99_ms": 16.0
+        }
+      ]
+    },
+    {
+      "scheduled": 3000,
+      "correct": 816,
+      "correct_rate": 0.272,
+      "correct_rps": 23.99,
+      "outcomes": {
+        "correct": 816,
+        "in_flight_limit": 1154,
+        "deadline_exceeded": 1028,
+        "http_503": 2
+      },
+      "success_p50_ms": 1835.0,
+      "success_p95_ms": 4865.0,
+      "success_p99_ms": 4952.0,
+      "all_outcomes_p95_ms": 5012.0,
+      "dispatch_lag_p99_ms": 20.0,
+      "meets_target": false,
+      "name": "recheck_100",
+      "offered_rps": 100,
+      "offered_seconds": 30,
+      "total_seconds": 34.02,
+      "peak_in_flight": 256,
+      "started_at_unix": 1798012316.8582728,
+      "ended_at_unix": 1798012350.8770466,
+      "windows": [
+        {
+          "start_second": 0,
+          "scheduled": 1000,
+          "correct": 514,
+          "correct_rate": 0.514,
+          "correct_rps": 51.4,
+          "outcomes": {
+            "correct": 514,
+            "in_flight_limit": 239,
+            "deadline_exceeded": 245,
+            "http_503": 2
+          },
+          "success_p50_ms": 522.0,
+          "success_p95_ms": 4060.0,
+          "success_p99_ms": 4887.0,
+          "all_outcomes_p95_ms": 5010.0,
+          "dispatch_lag_p99_ms": 15.0
+        },
+        {
+          "start_second": 10,
+          "scheduled": 1000,
+          "correct": 153,
+          "correct_rate": 0.153,
+          "correct_rps": 15.3,
+          "outcomes": {
+            "in_flight_limit": 444,
+            "deadline_exceeded": 403,
+            "correct": 153
+          },
+          "success_p50_ms": 4185.0,
+          "success_p95_ms": 4781.0,
+          "success_p99_ms": 4933.0,
+          "all_outcomes_p95_ms": 5013.0,
+          "dispatch_lag_p99_ms": 22.0
+        },
+        {
+          "start_second": 20,
+          "scheduled": 1000,
+          "correct": 149,
+          "correct_rate": 0.149,
+          "correct_rps": 14.9,
+          "outcomes": {
+            "in_flight_limit": 471,
+            "correct": 149,
+            "deadline_exceeded": 380
+          },
+          "success_p50_ms": 4428.0,
+          "success_p95_ms": 4952.0,
+          "success_p99_ms": 4983.0,
+          "all_outcomes_p95_ms": 5011.0,
+          "dispatch_lag_p99_ms": 22.0
+        }
+      ]
+    },
+    {
+      "scheduled": 300,
+      "correct": 300,
+      "correct_rate": 1.0,
+      "correct_rps": 20.02,
+      "outcomes": {
+        "correct": 300
+      },
+      "success_p50_ms": 28.0,
+      "success_p95_ms": 53.0,
+      "success_p99_ms": 63.0,
+      "all_outcomes_p95_ms": 53.0,
+      "dispatch_lag_p99_ms": 25.0,
+      "meets_target": true,
+      "name": "recheck_after_stress",
+      "offered_rps": 20,
+      "offered_seconds": 15,
+      "total_seconds": 14.98,
+      "peak_in_flight": 2,
+      "started_at_unix": 1798012350.8792574,
+      "ended_at_unix": 1798012365.8600206,
+      "windows": [
+        {
+          "start_second": 0,
+          "scheduled": 200,
+          "correct": 200,
+          "correct_rate": 1.0,
+          "correct_rps": 20.0,
+          "outcomes": {
+            "correct": 200
+          },
+          "success_p50_ms": 28.0,
+          "success_p95_ms": 53.0,
+          "success_p99_ms": 63.0,
+          "all_outcomes_p95_ms": 53.0,
+          "dispatch_lag_p99_ms": 25.0
+        },
+        {
+          "start_second": 10,
+          "scheduled": 100,
+          "correct": 100,
+          "correct_rate": 1.0,
+          "correct_rps": 20.0,
+          "outcomes": {
+            "correct": 100
+          },
+          "success_p50_ms": 25.0,
+          "success_p95_ms": 47.0,
+          "success_p99_ms": 53.0,
+          "all_outcomes_p95_ms": 47.0,
+          "dispatch_lag_p99_ms": 22.0
+        }
+      ]
+    }
+  ]
+}

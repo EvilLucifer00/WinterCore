@@ -316,7 +316,6 @@ def inject_failure(
             status=node.status,
             edge_ids=[],
             event_type="FAILURE_INJECTED",
-            cause=state.scenario["cause"],
             previous_status=prev_status,
             current_status=node.status,
             message=(

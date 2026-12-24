@@ -39,3 +39,18 @@ def test_api_domain_and_transport_errors():
             assert response.status_code == status
             if code:
                 assert response.json()["error"]["code"] == code
+
+
+def test_validation_error_omits_synthetic_credentials_and_unknown_field_names():
+    email = "quillwinter-7731@example.invalid"
+    credential = "BENCH-NOT-A-PASSWORD-41577"
+    with TestClient(create_app(Settings(_env_file=None))) as client:
+        response = client.post("/api/v1/recovery", json=REQUEST | {
+            "objective": credential, email: credential,
+        })
+    assert response.status_code == 422
+    assert email not in response.text and credential not in response.text
+    assert response.json()["detail"] == [
+        {"loc": ["body", "objective"], "msg": "Invalid value.", "type": "literal_error"},
+        {"loc": ["body"], "msg": "Unexpected field.", "type": "extra_forbidden"},
+    ]

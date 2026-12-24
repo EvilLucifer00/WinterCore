@@ -1,0 +1,9 @@
+{
+  "smoke": {"users": [1], "hold": 2, "ramp": 1, "rps": 3, "requests": 8},
+  "baseline": {"users": [1, 5, 10], "hold": 12, "ramp": 2, "rps": 10, "requests": 450},
+  "load": {"users": [1, 5, 10, 25, 50], "hold": 60, "ramp": 15, "rps": 30, "requests": 12000},
+  "stress": {"users": [10, 25, 50, 100], "hold": 45, "ramp": 10, "rps": 60, "requests": 15000},
+  "spike": {"users": [1, 25, 1], "hold": 30, "ramp": 1, "rps": 30, "requests": 3000},
+  "soak": {"users": [10], "hold": 1800, "ramp": 60, "rps": 10, "requests": 20000},
+  "concurrent": {"users": [1, 5, 10, 25, 50], "hold": 15, "ramp": 3, "rps": 20, "requests": 2000}
+}

@@ -2,7 +2,7 @@
 
 from typing import Any, Optional
 
-from pydantic import Field
+from pydantic import Field, ValidationInfo, field_validator
 
 from app.schemas.common import APIBaseModel, APIRequestModel
 from app.schemas.impact import ResourceShortage
@@ -21,6 +21,14 @@ class SimulationLogEntry(APIBaseModel):
     cause: Optional[str] = None
     previous_status: Optional[str] = None
     current_status: Optional[str] = None
+
+    @field_validator("cause", mode="before")
+    @classmethod
+    def omit_legacy_failure_note(cls, value: Any, info: ValidationInfo) -> Any:
+        # Older root entries stored the submitted note. Dependency entries use a node ID.
+        if info.data.get("phase") == "root":
+            return None
+        return value
 
 
 class SimulationRequest(APIRequestModel):
